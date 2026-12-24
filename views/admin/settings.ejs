@@ -1,0 +1,299 @@
+<%- include('partials/adminHeader') %>
+<%
+const home = settings.home || {};
+const buttons = home.buttons || {};
+const profile = settings.profile || {};
+const contact = settings.contact || {};
+const nav = settings.navigation || {};
+const footer = settings.footer || {};
+const seo = settings.seo || {};
+const seoLabels = {
+    home: 'Главная (/)',
+    about: 'О себе (/about)',
+    projects: 'Проекты (/projects)',
+    certificates: 'Сертификаты (/certificates)',
+    contact: 'Контакты (/contact)',
+    blog: 'Блог (/blog)',
+    blogPost: 'Статья блога (/blog/:slug)'
+};
+%>
+
+<% if (saved) { %>
+    <div class="alert alert-success">Настройки сохранены — изменения уже видны на сайте!</div>
+<% } %>
+
+<div class="settings-tabs" role="tablist">
+    <button type="button" class="settings-tab <%= activeTab === 'general' ? 'is-active' : '' %>" data-tab-target="general">Главная и профиль</button>
+    <button type="button" class="settings-tab <%= activeTab === 'links' ? 'is-active' : '' %>" data-tab-target="links">Ссылки и контакты</button>
+    <button type="button" class="settings-tab <%= activeTab === 'nav' ? 'is-active' : '' %>" data-tab-target="nav">Меню и футер</button>
+    <button type="button" class="settings-tab <%= activeTab === 'seo' ? 'is-active' : '' %>" data-tab-target="seo">SEO</button>
+</div>
+
+<!-- TAB 1: General (Home + Profile) -->
+<div class="settings-panel <%= activeTab === 'general' ? 'is-active' : '' %>" data-tab-panel="general">
+    <form method="POST" action="/admin/settings?_method=PUT" class="edit-form">
+        <input type="hidden" name="section" value="general">
+        <input type="hidden" name="returnTab" value="general">
+
+        <div class="settings-card">
+            <h3>Главный экран (имя и описание)</h3>
+            <div class="settings-grid-2">
+                <div class="form-group">
+                    <label for="heroTitle">Имя / Заголовок (RU)</label>
+                    <input type="text" id="heroTitle" name="heroTitle" value="<%= home.heroTitle || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="heroTitleEn">Имя / Заголовок (EN)</label>
+                    <input type="text" id="heroTitleEn" name="heroTitleEn" value="<%= home.heroTitleEn || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="heroDescription">Подзаголовок (RU)</label>
+                    <input type="text" id="heroDescription" name="heroDescription" value="<%= home.heroDescription || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="heroDescriptionEn">Подзаголовок (EN)</label>
+                    <input type="text" id="heroDescriptionEn" name="heroDescriptionEn" value="<%= home.heroDescriptionEn || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="statusBadgeRu">Статус-бейдж (RU)</label>
+                    <input type="text" id="statusBadgeRu" name="statusBadgeRu" value="<%= home.statusBadgeRu || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="statusBadgeEn">Статус-бейдж (EN)</label>
+                    <input type="text" id="statusBadgeEn" name="statusBadgeEn" value="<%= home.statusBadgeEn || '' %>">
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-card">
+            <h3>О себе / Биография и характеристики</h3>
+            <div class="settings-grid-2">
+                <div class="form-group">
+                    <label for="profileHost">HOST (в таблице характеристик)</label>
+                    <input type="text" id="profileHost" name="profileHost" value="<%= profile.host || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="profileRole">ROLE (роль)</label>
+                    <input type="text" id="profileRole" name="profileRole" value="<%= profile.role || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="profileFocus">FOCUS (направления)</label>
+                    <input type="text" id="profileFocus" name="profileFocus" value="<%= profile.focus || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="profileLocation">Локация (необязательно)</label>
+                    <input type="text" id="profileLocation" name="profileLocation" value="<%= profile.location || '' %>" placeholder="Например: Ташкент / Remote">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="bioRu">Текст «О себе» (RU)</label>
+                <textarea id="bioRu" name="bioRu" rows="3"><%= profile.bioRu || '' %></textarea>
+            </div>
+            <div class="form-group">
+                <label for="bioEn">Текст «О себе» (EN)</label>
+                <textarea id="bioEn" name="bioEn" rows="3"><%= profile.bioEn || '' %></textarea>
+            </div>
+            <small class="field-hint">Фото (аватар) и список навыков меняются в разделе <a href="/admin/about">«О себе и фото»</a>.</small>
+        </div>
+
+        <div class="settings-card">
+            <h3>Кнопки на главной и терминал</h3>
+            <div class="settings-grid-2">
+                <div class="form-group">
+                    <label for="buttonProjects">Кнопка «Проекты» (RU)</label>
+                    <input type="text" id="buttonProjects" name="buttonProjects" value="<%= buttons.projects || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="buttonProjectsEn">Кнопка «Проекты» (EN)</label>
+                    <input type="text" id="buttonProjectsEn" name="buttonProjectsEn" value="<%= buttons.projectsEn || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="buttonAbout">Кнопка «О себе» (RU)</label>
+                    <input type="text" id="buttonAbout" name="buttonAbout" value="<%= buttons.about || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="buttonAboutEn">Кнопка «О себе» (EN)</label>
+                    <input type="text" id="buttonAboutEn" name="buttonAboutEn" value="<%= buttons.aboutEn || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="buttonContact">Кнопка «Связаться» (RU)</label>
+                    <input type="text" id="buttonContact" name="buttonContact" value="<%= buttons.contact || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="buttonContactEn">Кнопка «Связаться» (EN)</label>
+                    <input type="text" id="buttonContactEn" name="buttonContactEn" value="<%= buttons.contactEn || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="shellHost">Приглашение терминала</label>
+                    <input type="text" id="shellHost" name="shellHost" value="<%= home.shellHost || 'komron@sec-core' %>">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="terminalCommands">Быстрые кнопки под терминалом (по одной на строку)</label>
+                <textarea id="terminalCommands" name="terminalCommands" rows="4"><%= terminalCommandsText %></textarea>
+                <small class="field-hint">Доступны: whoami, nmap skills, ls projects, ls certs, ls blog, ping komron, neofetch, matrix, help</small>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Сохранить «Главная и профиль»</button>
+    </form>
+</div>
+
+<!-- TAB 2: Links & Contact -->
+<div class="settings-panel <%= activeTab === 'links' ? 'is-active' : '' %>" data-tab-panel="links">
+    <form method="POST" action="/admin/settings?_method=PUT" class="edit-form">
+        <input type="hidden" name="section" value="links">
+        <input type="hidden" name="returnTab" value="links">
+
+        <div class="settings-card">
+            <h3>Основные ссылки и почта</h3>
+            <p class="field-hint">Используются на главной, в контактах и в нижней панели сайта.</p>
+            <div class="settings-grid-2">
+                <div class="form-group">
+                    <label for="emailValue">Email</label>
+                    <input type="email" id="emailValue" name="emailValue" value="<%= contact.emailValue || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="telegramUrl">Telegram URL</label>
+                    <input type="text" id="telegramUrl" name="telegramUrl" value="<%= contact.telegramUrl || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="githubUrl">GitHub URL</label>
+                    <input type="text" id="githubUrl" name="githubUrl" value="<%= contact.githubUrl || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="linkedinUrl">LinkedIn URL</label>
+                    <input type="text" id="linkedinUrl" name="linkedinUrl" value="<%= contact.linkedinUrl || '' %>">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="socialLinks">Дополнительные ссылки для нижней панели (формат: Название|https://...)</label>
+                <textarea id="socialLinks" name="socialLinks" rows="4"><%= socialLinksText %></textarea>
+                <small class="field-hint">По одной ссылке на строку, например: Telegram|https://t.me/username</small>
+            </div>
+        </div>
+
+        <div class="settings-card">
+            <h3>Тексты страницы контактов</h3>
+            <div class="settings-grid-2">
+                <div class="form-group">
+                    <label for="titleRu">Заголовок (RU)</label>
+                    <input type="text" id="titleRu" name="titleRu" value="<%= contact.titleRu || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="titleEn">Заголовок (EN)</label>
+                    <input type="text" id="titleEn" name="titleEn" value="<%= contact.titleEn || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="descriptionRu">Описание (RU)</label>
+                    <input type="text" id="descriptionRu" name="descriptionRu" value="<%= contact.descriptionRu || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="descriptionEn">Описание (EN)</label>
+                    <input type="text" id="descriptionEn" name="descriptionEn" value="<%= contact.descriptionEn || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="submitLabelRu">Кнопка отправки (RU)</label>
+                    <input type="text" id="submitLabelRu" name="submitLabelRu" value="<%= contact.submitLabelRu || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="submitLabelEn">Кнопка отправки (EN)</label>
+                    <input type="text" id="submitLabelEn" name="submitLabelEn" value="<%= contact.submitLabelEn || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="successMessageRu">Сообщение об успехе (RU)</label>
+                    <input type="text" id="successMessageRu" name="successMessageRu" value="<%= contact.successMessageRu || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="successMessageEn">Сообщение об успехе (EN)</label>
+                    <input type="text" id="successMessageEn" name="successMessageEn" value="<%= contact.successMessageEn || '' %>">
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Сохранить «Ссылки и контакты»</button>
+    </form>
+</div>
+
+<!-- TAB 3: Navigation & Footer -->
+<div class="settings-panel <%= activeTab === 'nav' ? 'is-active' : '' %>" data-tab-panel="nav">
+    <form method="POST" action="/admin/settings?_method=PUT" class="edit-form">
+        <input type="hidden" name="section" value="nav">
+        <input type="hidden" name="returnTab" value="nav">
+
+        <div class="settings-card">
+            <h3>Верхняя панель (меню)</h3>
+            <div class="settings-grid-2">
+                <div class="form-group">
+                    <label for="brandText">Название / бренд слева</label>
+                    <input type="text" id="brandText" name="brandText" value="<%= nav.brandText || 'KOMRON://OS' %>">
+                </div>
+                <div class="form-group">
+                    <label for="versionTag">Бейдж версии</label>
+                    <input type="text" id="versionTag" name="versionTag" value="<%= nav.versionTag || 'v4.2' %>">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="links">Пункты меню (формат: Название|/путь)</label>
+                <textarea id="links" name="links" rows="6"><%= navLinksText %></textarea>
+                <small class="field-hint">Например: Проекты|/projects</small>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="showThemeToggle" <%= nav.showThemeToggle !== false ? 'checked' : '' %>>
+                    Показывать переключатель темы (тёмная/светлая)
+                </label>
+            </div>
+        </div>
+
+        <div class="settings-card">
+            <h3>Копирайт в нижней панели</h3>
+            <div class="settings-grid-2">
+                <div class="form-group">
+                    <label for="copyrightYear">Год</label>
+                    <input type="number" id="copyrightYear" name="copyrightYear" value="<%= footer.copyrightYear || new Date().getFullYear() %>">
+                </div>
+                <div class="form-group">
+                    <label for="copyrightName">Имя владельца</label>
+                    <input type="text" id="copyrightName" name="copyrightName" value="<%= footer.copyrightName || '' %>">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="copyrightText">Доп. текст копирайта</label>
+                <input type="text" id="copyrightText" name="copyrightText" value="<%= footer.copyrightText || '' %>">
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Сохранить «Меню и футер»</button>
+    </form>
+</div>
+
+<!-- TAB 4: SEO -->
+<div class="settings-panel <%= activeTab === 'seo' ? 'is-active' : '' %>" data-tab-panel="seo">
+    <form method="POST" action="/admin/settings?_method=PUT" class="edit-form">
+        <input type="hidden" name="section" value="seo">
+        <input type="hidden" name="returnTab" value="seo">
+
+        <% seoPages.forEach(page => { const item = seo[page] || {}; %>
+            <div class="settings-card">
+                <h3><%= seoLabels[page] || page %></h3>
+                <div class="form-group">
+                    <label for="<%= page %>_metaTitle">Meta Title</label>
+                    <input type="text" id="<%= page %>_metaTitle" name="<%= page %>_metaTitle" value="<%= item.metaTitle || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="<%= page %>_metaDescription">Meta Description</label>
+                    <input type="text" id="<%= page %>_metaDescription" name="<%= page %>_metaDescription" value="<%= item.metaDescription || '' %>">
+                </div>
+                <div class="form-group">
+                    <label for="<%= page %>_ogImage">OG Image (ссылка или путь)</label>
+                    <input type="text" id="<%= page %>_ogImage" name="<%= page %>_ogImage" value="<%= item.ogImage || '' %>">
+                </div>
+            </div>
+        <% }) %>
+
+        <button type="submit" class="btn btn-primary">Сохранить SEO</button>
+    </form>
+</div>
+
+<%- include('partials/adminFooter') %>

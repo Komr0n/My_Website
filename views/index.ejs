@@ -1,103 +1,265 @@
 <%- include('partials/header') %>
+<%
+const isEn = currentLang === 'en';
+const homeSettings = (siteSettings && siteSettings.home) ? siteSettings.home : {};
+const profileSettings = (siteSettings && siteSettings.profile) ? siteSettings.profile : {};
+const contactSettings = (siteSettings && siteSettings.contact) ? siteSettings.contact : {};
+const buttons = homeSettings.buttons || {};
 
-<% const homeSettings = (siteSettings && siteSettings.home) ? siteSettings.home : null; %>
-<% const terminalCommands = (homeSettings && Array.isArray(homeSettings.terminalCommands) && homeSettings.terminalCommands.length) ? homeSettings.terminalCommands : ['systemctl status network', 'cat /etc/hostname', 'ping -c 4 8.8.8.8', 'ls -la /opt', 'ps aux | grep nginx', 'whoami && pwd']; %>
-<% const heroTitle = homeSettings && homeSettings.heroTitle ? homeSettings.heroTitle : (about ? `${about.title} - ${about.content}` : 'System Administrator & Security Enthusiast'); %>
-<% const heroDescription = homeSettings && homeSettings.heroDescription ? homeSettings.heroDescription : 'Networking | Automation | Information Security'; %>
-<% const homeButtons = (homeSettings && homeSettings.buttons) ? homeSettings.buttons : { about: 'About Me', projects: 'View Projects', certificates: 'Certificates', contact: 'Contact' }; %>
+const heroTitle = isEn
+    ? (homeSettings.heroTitleEn || homeSettings.heroTitle || (about ? about.title : 'Komron Juraev'))
+    : (homeSettings.heroTitle || (about ? about.title : 'Komron Juraev'));
+const heroDescription = isEn
+    ? (homeSettings.heroDescriptionEn || homeSettings.heroDescription || 'Cybersecurity · Networking · AI · Automation')
+    : (homeSettings.heroDescription || 'Кибербезопасность · Сети · ИИ · Автоматизация');
+const statusBadge = isEn
+    ? (homeSettings.statusBadgeEn || 'SYSTEMS ONLINE · CLICK BACKGROUND TO PING')
+    : (homeSettings.statusBadgeRu || 'СИСТЕМА АКТИВНА · КЛИКНИ ПО ФОНУ ДЛЯ PING');
+const bioText = isEn
+    ? (profileSettings.bioEn || 'System Administrator & Security Enthusiast specializing in resilient network infrastructure, information security, AI-assisted workflows, and automation.')
+    : (profileSettings.bioRu || 'Системный администратор, специализирующийся на отказоустойчивой сетевой инфраструктуре, информационной безопасности, автоматизации и ИИ-инструментах.');
 
-<main class="hero">
-    <div class="hero-content">
-        <div class="terminal-window">
-            <div class="terminal-header">
-                <span class="terminal-button"></span>
-                <span class="terminal-button"></span>
-                <span class="terminal-button"></span>
+const btnProjects = isEn ? (buttons.projectsEn || buttons.projects || 'Projects') : (buttons.projects || 'Проекты');
+const btnAbout = isEn ? (buttons.aboutEn || buttons.about || 'About Me') : (buttons.about || 'О себе');
+const btnContact = isEn ? (buttons.contactEn || buttons.contact || 'Contact') : (buttons.contact || 'Связаться');
+
+const shellHost = homeSettings.shellHost || 'komron@sec-core';
+const quickCmds = Array.isArray(homeSettings.terminalCommands) && homeSettings.terminalCommands.length
+    ? homeSettings.terminalCommands.slice(0, 8)
+    : ['whoami', 'nmap skills', 'ls projects', 'ping komron', 'neofetch', 'matrix'];
+
+const avatarSrc = (about && about.avatar && about.avatar !== '/images/default-avatar.png')
+    ? about.avatar
+    : '/images/default-avatar.svg';
+
+const stats = (typeof shellStats !== 'undefined' && shellStats) ? shellStats : { projects: 0, certificates: 0, posts: 0, skills: 0 };
+const projList = (typeof recentProjects !== 'undefined' && Array.isArray(recentProjects)) ? recentProjects : [];
+const postList = (typeof recentPosts !== 'undefined' && Array.isArray(recentPosts)) ? recentPosts : [];
+
+const directLinks = [
+    contactSettings.githubUrl ? { label: 'GitHub', url: contactSettings.githubUrl } : null,
+    contactSettings.telegramUrl ? { label: 'Telegram', url: contactSettings.telegramUrl } : null,
+    contactSettings.linkedinUrl ? { label: 'LinkedIn', url: contactSettings.linkedinUrl } : null,
+    contactSettings.emailValue ? { label: contactSettings.emailValue, url: 'mailto:' + contactSettings.emailValue } : null
+].filter(Boolean);
+%>
+
+<main class="os-main">
+    <div class="container">
+        <!-- ROW 1: Wide, Personal Identity Hero (FRONT AND CENTER) -->
+        <section class="os-window spotlight hero-showcase reveal is-in" aria-label="Profile overview">
+            <div class="win-bar">
+                <div class="win-dots">
+                    <span class="win-dot win-dot--r"></span>
+                    <span class="win-dot win-dot--y"></span>
+                    <span class="win-dot win-dot--g"></span>
+                </div>
+                <span class="win-title">PROFILE://<%= (profileSettings.host || 'komron.sys').toUpperCase() %></span>
+                <span class="win-badge win-badge--ok">ONLINE</span>
             </div>
-            <div class="terminal-body">
-                <div class="terminal-line">
-                    <span class="terminal-prompt">$</span>
-                    <span class="terminal-text" id="typing-text"></span>
-                    <span class="cursor">_</span>
+
+            <div class="win-body hero-showcase-body">
+                <div class="hero-showcase-grid">
+                    <div class="hero-identity-col">
+                        <div class="status-eyebrow">
+                            <span class="dock-dot" aria-hidden="true"></span>
+                            <span><%= statusBadge %></span>
+                        </div>
+
+                        <h1 class="hero-display hero-display--xl"><%= heroTitle %></h1>
+                        <p class="hero-tagline"><%= heroDescription %></p>
+                        <p class="hero-bio"><%= bioText %></p>
+
+                        <div class="hero-cta-row">
+                            <a href="/projects" class="btn btn-primary" data-scramble><%= btnProjects %></a>
+                            <a href="/about" class="btn btn-secondary"><%= btnAbout %></a>
+                            <a href="/contact" class="btn btn-ghost"><%= btnContact %></a>
+                        </div>
+
+                        <% if (directLinks.length) { %>
+                            <div class="hero-social-row">
+                                <% directLinks.forEach(item => { %>
+                                    <a href="<%= item.url %>" class="chip chip-btn" <%= item.url.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : '' %>><%= item.label %></a>
+                                <% }) %>
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <div class="hero-avatar-col">
+                        <div class="hero-avatar-card">
+                            <img src="<%= avatarSrc %>" alt="<%= heroTitle %>" class="hero-avatar-img" width="240" height="240" decoding="async" fetchpriority="high">
+                            <div class="hero-mini-specs">
+                                <div class="spec-row">
+                                    <span class="spec-key">ROLE</span>
+                                    <span class="spec-val"><%= profileSettings.role || 'SysAdmin / SecOps' %></span>
+                                </div>
+                                <div class="spec-row">
+                                    <span class="spec-key">FOCUS</span>
+                                    <span class="spec-val"><%= profileSettings.focus || 'Net · Sec · AI · Dev' %></span>
+                                </div>
+                                <% if (profileSettings.location) { %>
+                                    <div class="spec-row">
+                                        <span class="spec-key">LOC</span>
+                                        <span class="spec-val"><%= profileSettings.location %></span>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-strip stat-strip--hero">
+                    <a href="/projects" class="stat-tile">
+                        <span class="stat-val"><%= stats.projects %></span>
+                        <span class="stat-lbl"><%= isEn ? 'Projects' : 'Проекты' %></span>
+                    </a>
+                    <a href="/certificates" class="stat-tile">
+                        <span class="stat-val"><%= stats.certificates %></span>
+                        <span class="stat-lbl"><%= isEn ? 'Certificates' : 'Сертификаты' %></span>
+                    </a>
+                    <a href="/blog" class="stat-tile">
+                        <span class="stat-val"><%= stats.posts %></span>
+                        <span class="stat-lbl"><%= isEn ? 'Blog Posts' : 'Статьи' %></span>
+                    </a>
+                    <a href="/about" class="stat-tile">
+                        <span class="stat-val"><%= stats.skills %></span>
+                        <span class="stat-lbl"><%= isEn ? 'Skills' : 'Навыки' %></span>
+                    </a>
                 </div>
             </div>
+        </section>
+
+        <!-- ROW 2: Compact Terminal (below hero) + Quick Modules -->
+        <div class="os-bento">
+            <section class="os-window spotlight shell-panel shell-panel--compact bento-7 reveal" aria-label="Interactive Terminal">
+                <div class="win-bar">
+                    <div class="win-dots">
+                        <span class="win-dot win-dot--r"></span>
+                        <span class="win-dot win-dot--y"></span>
+                        <span class="win-dot win-dot--g"></span>
+                    </div>
+                    <span class="win-title">bash — <%= shellHost %>:~</span>
+                    <span class="win-badge win-badge--ok">SHELL</span>
+                </div>
+
+                <div id="shellOutput" class="shell-output shell-output--compact" aria-live="polite"></div>
+
+                <div class="shell-input-row">
+                    <span class="shell-prompt"><%= shellHost %>:~$</span>
+                    <input id="shellInput" class="shell-input" type="text" autocomplete="off" spellcheck="false"
+                        placeholder="<%= isEn ? 'try: help, nmap skills, ls projects...' : 'попробуй: help, nmap skills, ls projects...' %>">
+                </div>
+
+                <div class="shell-quick">
+                    <span class="shell-quick-label"><%= isEn ? 'quick:' : 'быстро:' %></span>
+                    <% quickCmds.forEach(cmd => { %>
+                        <button type="button" class="chip chip-btn" data-shell-cmd="<%= cmd %>"><%= cmd %></button>
+                    <% }) %>
+                </div>
+            </section>
+
+            <section class="os-window spotlight bento-5 reveal">
+                <div class="win-bar">
+                    <span class="win-title">WORKSPACE://MODULES</span>
+                    <span class="win-badge win-badge--amber">CTRL+K</span>
+                </div>
+                <div class="win-body">
+                    <div class="launch-grid">
+                        <a href="/about" class="launch-tile">
+                            <span class="launch-code">[01] SYSINFO.SPEC</span>
+                            <span class="launch-name"><%= isEn ? 'About & Stack' : 'О себе и стек' %></span>
+                            <span class="launch-desc"><%= isEn ? 'Bio, roles & skills scan' : 'Профиль, опыт и навыки' %></span>
+                        </a>
+                        <a href="/projects" class="launch-tile">
+                            <span class="launch-code">[02] REPOS.SYS</span>
+                            <span class="launch-name"><%= isEn ? 'Projects' : 'Проекты' %></span>
+                            <span class="launch-desc"><%= isEn ? 'Infra, sec & automation' : 'Сети, ИБ и автоматизация' %></span>
+                        </a>
+                        <a href="/certificates" class="launch-tile">
+                            <span class="launch-code">[03] VAULT.CERTS</span>
+                            <span class="launch-name"><%= isEn ? 'Certificates' : 'Сертификаты' %></span>
+                            <span class="launch-desc"><%= isEn ? 'Verified credentials' : 'Дипломы и достижения' %></span>
+                        </a>
+                        <a href="/blog" class="launch-tile">
+                            <span class="launch-code">[04] LOGS.MD</span>
+                            <span class="launch-name"><%= isEn ? 'Field Notes' : 'Блог и заметки' %></span>
+                            <span class="launch-desc"><%= isEn ? 'Guides, AI & writeups' : 'Гайды, ИИ и разборы' %></span>
+                        </a>
+                    </div>
+                </div>
+            </section>
         </div>
-        
-        <h1 class="hero-title"><%= heroTitle %></h1>
-        <p class="hero-description"><%= heroDescription %></p>
-        
-        <div class="hero-buttons">
-            <a href="/about" class="btn btn-primary"><%= homeButtons.about %></a>
-            <a href="/projects" class="btn btn-secondary"><%= homeButtons.projects %></a>
-            <a href="/certificates" class="btn btn-secondary"><%= homeButtons.certificates %></a>
-            <a href="/contact" class="btn btn-outline"><%= homeButtons.contact %></a>
+
+        <!-- ROW 3: Crypto Inspector + Recent Feed -->
+        <div class="os-bento">
+            <section class="os-window spotlight bento-6 reveal">
+                <div class="win-bar">
+                    <span class="win-title">CRYPTO://INSPECTOR</span>
+                    <span class="win-badge win-badge--ok">LOCAL</span>
+                </div>
+                <div class="win-body">
+                    <input id="cipherInput" class="cipher-input" type="text" value="<%= profileSettings.host || 'komron://sec' %>"
+                        aria-label="Text to encode and hash"
+                        placeholder="<%= isEn ? 'Type text to encode & hash...' : 'Введи текст для шифра и хэша...' %>">
+                    <div class="cipher-rows">
+                        <div class="cipher-row">
+                            <span class="cipher-key">BASE64</span>
+                            <span id="cipherB64" class="cipher-val">—</span>
+                        </div>
+                        <div class="cipher-row">
+                            <span class="cipher-key">HEX</span>
+                            <span id="cipherHex" class="cipher-val">—</span>
+                        </div>
+                        <div class="cipher-row">
+                            <span class="cipher-key">ROT13</span>
+                            <span id="cipherRot" class="cipher-val">—</span>
+                        </div>
+                        <div class="cipher-row">
+                            <span class="cipher-key">SHA-256</span>
+                            <span id="cipherSha" class="cipher-val">—</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="os-window spotlight bento-6 reveal">
+                <div class="win-bar">
+                    <span class="win-title">FEED://RECENT</span>
+                    <span class="win-badge">SYNC</span>
+                </div>
+                <div class="win-body">
+                    <div class="bento-list">
+                        <% projList.forEach(p => { %>
+                            <a href="/projects" class="bento-item">
+                                <div>
+                                    <div class="bento-item-title"><%= p.title %></div>
+                                    <div class="bento-item-meta">PROJ · <%= (p.technologies || '').split(',')[0] || 'SYS' %></div>
+                                </div>
+                                <span class="chip">&rarr;</span>
+                            </a>
+                        <% }) %>
+                        <% postList.forEach(post => { %>
+                            <a href="/blog/<%= post.slug %>" class="bento-item">
+                                <div>
+                                    <div class="bento-item-title"><%= post.title %></div>
+                                    <div class="bento-item-meta">LOG · /blog/<%= post.slug %></div>
+                                </div>
+                                <span class="chip">&rarr;</span>
+                            </a>
+                        <% }) %>
+                        <% if (!projList.length && !postList.length) { %>
+                            <div class="bento-item">
+                                <div>
+                                    <div class="bento-item-title"><%= isEn ? 'Ready for content' : 'Готово к наполнению' %></div>
+                                    <div class="bento-item-meta"><%= isEn ? 'Add projects or posts in /admin' : 'Добавь проекты или статьи в /admin' %></div>
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </section>
         </div>
-    </div>
-    
-    <div class="hero-bg">
-        <div class="grid-bg"></div>
     </div>
 </main>
 
-<script nonce="<%= cspNonce %>">
-document.addEventListener('DOMContentLoaded', function() {
-    const texts = <%- JSON.stringify(terminalCommands) %>;
-    const typingElement = document.getElementById('typing-text');
-    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (!typingElement || !texts.length) {
-        return;
-    }
-
-    if (reduceMotion) {
-        typingElement.textContent = texts[0];
-        return;
-    }
-
-    let textIndex = 0;
-    let charIndex = 0;
-    let isDeleting = false;
-    let timerId = null;
-    
-    function typeText() {
-        if (document.hidden) {
-            timerId = setTimeout(typeText, 400);
-            return;
-        }
-
-        const currentText = texts[textIndex];
-        
-        if (isDeleting) {
-            typingElement.textContent = currentText.substring(0, charIndex - 1);
-            charIndex--;
-            
-            if (charIndex === 0) {
-                isDeleting = false;
-                textIndex = (textIndex + 1) % texts.length;
-            }
-        } else {
-            typingElement.textContent = currentText.substring(0, charIndex + 1);
-            charIndex++;
-            
-            if (charIndex === currentText.length) {
-                isDeleting = true;
-                timerId = setTimeout(typeText, 2000);
-                return;
-            }
-        }
-        
-        timerId = setTimeout(typeText, isDeleting ? 50 : 100);
-    }
-    
-    window.addEventListener('beforeunload', function() {
-        if (timerId) {
-            clearTimeout(timerId);
-        }
-    });
-
-    typeText();
-});
-</script>
-
 <%- include('partials/footer') %>
-

@@ -55,14 +55,18 @@ http://localhost:3000
 5. Войдите в админ-панель:
 
 ```
-http://localhost:3000/admin/login
+http://localhost:3000/auth/admin/login
 ```
 
-**Учетные данные по умолчанию:**
-- Username: `admin`
-- Password: `admin123`
+**Создание первого администратора:**
 
-⚠️ **Важно:** После первого входа измените пароль администратора для безопасности!
+Проект **не создаёт** пользователя `admin` автоматически из соображений безопасности. Перед первым входом выполните из корня проекта (заменив пароль на свой):
+
+```powershell
+node -e "require('dotenv').config();const bcrypt=require('bcrypt');const {sequelize}=require('./config/database');const {User}=require('./models');(async()=>{await sequelize.authenticate();const username='admin';const password='ChangeMe123!';const exists=await User.findOne({where:{username}});if(exists){console.log('User already exists');process.exit(0);}const hash=await bcrypt.hash(password,10);await User.create({username,password:hash,role:'admin'});console.log('Admin created:',username,'/',password);process.exit(0);})().catch(e=>{console.error(e);process.exit(1);});"
+```
+
+⚠️ **Важно:** После первого входа измените пароль администратора для безопасности! Остальных пользователей можно создавать через `/admin/users`.
 
 ## 📂 Структура проекта
 

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel - <%= typeof title !== 'undefined' ? title : 'Dashboard' %></title>
+    <title>Admin — <%= typeof title !== 'undefined' ? title : 'Панель управления' %></title>
     <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body class="admin-body">
@@ -16,40 +16,47 @@
                 </span>
             </div>
             <nav class="sidebar-nav">
+                <div class="nav-group-label">Главное</div>
                 <ul>
-                    <li><a href="/admin" class="nav-link">Dashboard</a></li>
-                    <li><a href="/admin/about" class="nav-link">About</a></li>
+                    <li><a href="/admin" class="nav-link">Обзор</a></li>
                     <% if (authUser && authUser.role === 'admin') { %>
-                        <li><a href="/admin/home" class="nav-link">Home Page</a></li>
-                        <li><a href="/admin/contact-page" class="nav-link">Contact Page</a></li>
-                        <li><a href="/admin/navigation" class="nav-link">Navigation</a></li>
-                        <li><a href="/admin/seo" class="nav-link">SEO</a></li>
-                        <li><a href="/admin/backups" class="nav-link">Backups</a></li>
+                        <li><a href="/admin/settings" class="nav-link">Настройки сайта</a></li>
                     <% } %>
-                    <li><a href="/admin/projects" class="nav-link">Projects</a></li>
-                    <li><a href="/admin/certificates" class="nav-link">Certificates</a></li>
-                    <li><a href="/admin/posts" class="nav-link">Posts</a></li>
-                    <li><a href="/admin/media" class="nav-link">Media</a></li>
+                    <li><a href="/admin/about" class="nav-link">О себе и фото</a></li>
+                </ul>
+
+                <div class="nav-group-label">Контент</div>
+                <ul>
+                    <li><a href="/admin/projects" class="nav-link">Проекты</a></li>
+                    <li><a href="/admin/certificates" class="nav-link">Сертификаты</a></li>
+                    <li><a href="/admin/posts" class="nav-link">Статьи (блог)</a></li>
+                    <li><a href="/admin/media" class="nav-link">Медиафайлы</a></li>
+                </ul>
+
+                <div class="nav-group-label">Система</div>
+                <ul>
                     <% if (authUser && authUser.role === 'admin') { %>
-                        <li><a href="/admin/footer" class="nav-link">Footer</a></li>
+                        <li><a href="/admin/messages" class="nav-link">Сообщения</a></li>
+                        <li><a href="/admin/users" class="nav-link">Пользователи</a></li>
+                        <li><a href="/admin/backups" class="nav-link">Бэкапы</a></li>
+                        <li><a href="/admin/audit" class="nav-link">Журнал аудита</a></li>
                     <% } %>
-                    <li><a href="/admin/tasks" class="nav-link">Tasks</a></li>
-                    <% if (authUser && authUser.role === 'admin') { %>
-                        <li><a href="/admin/messages" class="nav-link">Messages</a></li>
-                        <li><a href="/admin/audit" class="nav-link">Audit Logs</a></li>
-                        <li><a href="/admin/users" class="nav-link">Users</a></li>
-                    <% } %>
-                    <li><a href="/" class="nav-link" target="_blank">View Site</a></li>
+                    <li><a href="/admin/tasks" class="nav-link">Задачи</a></li>
+                </ul>
+
+                <hr class="nav-divider">
+                <ul>
+                    <li><a href="/" class="nav-link" target="_blank">Открыть сайт &rarr;</a></li>
                 </ul>
             </nav>
         </aside>
-        
+
         <main class="admin-main">
             <header class="admin-header">
-                <h1><%= typeof title !== 'undefined' ? title : 'Admin Panel' %></h1>
+                <h1><%= typeof title !== 'undefined' ? title : 'Панель управления' %></h1>
                 <% if (authUser) { %>
                     <form action="/auth/admin/logout" method="POST">
-                        <button type="submit" class="btn btn-small btn-secondary">Logout</button>
+                        <button type="submit" class="btn btn-small btn-secondary">Выйти</button>
                     </form>
                 <% } %>
             </header>

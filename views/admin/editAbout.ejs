@@ -25,12 +25,12 @@
         <div class="form-group">
             <label for="avatar">Avatar</label>
             <% if (about.avatar) { %>
-                <div style="margin-bottom: 1rem;">
-                    <img src="<%= about.avatar %>" alt="Current avatar" style="max-width: 150px; border-radius: 50%; border: 2px solid #21262d;">
+                <div class="settings-card">
+                    <img src="<%= about.avatar === '/images/default-avatar.png' ? '/images/default-avatar.svg' : about.avatar %>" alt="Current avatar" width="140" height="140">
                 </div>
             <% } %>
             <input type="file" id="avatar" name="avatar" accept="image/*">
-            <small style="color: #8b949e; display: block; margin-top: 0.5rem;">Leave empty to keep current avatar</small>
+            <small class="field-hint">Оставь пустым, чтобы сохранить текущее фото. Био, HOST, ROLE и FOCUS меняются в «Настройки сайта».</small>
         </div>
         
         <div class="form-group">

@@ -1,81 +1,71 @@
 <%- include('partials/header') %>
 <% const isEn = currentLang === 'en'; %>
 
-<main class="page-container">
+<main class="os-main">
     <div class="container">
-        <section class="certificates-section">
-            <h1><%= isEn ? 'Certificates' : 'Сертификаты' %></h1>
-            <p class="section-description"><%= isEn
-                ? 'Professional certifications and achievements in networking and security.'
-                : 'Профессиональные сертификаты и достижения в сфере сетей и безопасности.' %></p>
-            
-            <div class="certificates-grid">
-                <% if (certificates && certificates.length > 0) { %>
-                    <% certificates.forEach(cert => { %>
-                        <div class="certificate-card js-open-cert-modal" data-image="<%= cert.image %>" data-title="<%= cert.title %>">
-                            <div class="certificate-image">
-                                <img src="<%= cert.image %>" alt="<%= cert.title %>" loading="lazy" decoding="async">
-                            </div>
-                            <div class="certificate-info">
-                                <h3><%= cert.title %></h3>
-                                <% if (cert.description) { %>
-                                    <p><%= cert.description %></p>
-                                <% } %>
-                                <% if (cert.issueDate) { %>
-                                    <p class="cert-date"><%= isEn ? 'Issued:' : 'Выдан:' %> <%= new Date(cert.issueDate).toLocaleDateString() %></p>
-                                <% } %>
-                            </div>
-                        </div>
-                    <% }); %>
-                <% } else { %>
-                    <div class="empty-state">
-                        <p><%= isEn ? 'No certificates available.' : 'Сертификаты пока не добавлены.' %></p>
-                    </div>
-                <% } %>
+        <div class="page-head reveal is-in">
+            <div>
+                <div class="page-kicker">[03] VAULT.CERTS</div>
+                <h1 class="page-title"><%= isEn ? 'Certificates' : 'Сертификаты' %></h1>
+                <p class="page-desc"><%= isEn
+                    ? 'Verified credentials and milestones in networking, cybersecurity, and systems engineering.'
+                    : 'Подтверждённые сертификаты и достижения в сетях, кибербезопасности и системном администрировании.' %></p>
             </div>
-        </section>
+            <span class="win-badge win-badge--ok"><%= certificates ? certificates.length : 0 %> <%= isEn ? 'VERIFIED' : 'ПОДТВЕРЖДЕНО' %></span>
+        </div>
+
+        <div class="cards-grid">
+            <% if (certificates && certificates.length > 0) { %>
+                <% certificates.forEach(cert => { %>
+                    <article class="os-window spotlight os-card cert-card reveal js-open-cert-modal"
+                        data-image="<%= cert.image %>" data-title="<%= cert.title %>">
+                        <div class="win-bar">
+                            <div class="win-dots">
+                                <span class="win-dot win-dot--r"></span>
+                                <span class="win-dot win-dot--y"></span>
+                                <span class="win-dot win-dot--g"></span>
+                            </div>
+                            <span class="win-title">CERT.VERIFY</span>
+                            <span class="win-badge win-badge--ok">OK</span>
+                        </div>
+                        <div class="card-media">
+                            <% if (cert.image) { %>
+                                <img src="<%= cert.image %>" alt="<%= cert.title %>" loading="lazy" decoding="async">
+                            <% } else { %>
+                                <div class="card-media-placeholder">CERT // VERIFIED</div>
+                            <% } %>
+                        </div>
+                        <div class="card-body">
+                            <h2 class="card-title"><%= cert.title %></h2>
+                            <% if (cert.description) { %>
+                                <p class="card-text"><%= cert.description %></p>
+                            <% } %>
+                            <% if (cert.issueDate) { %>
+                                <p class="card-meta"><%= isEn ? 'ISSUED:' : 'ВЫДАН:' %> <%= new Date(cert.issueDate).toLocaleDateString(isEn ? 'en-US' : 'ru-RU') %></p>
+                            <% } %>
+                        </div>
+                    </article>
+                <% }) %>
+            <% } else { %>
+                <div class="os-window empty-state">
+                    <p><%= isEn ? 'No certificates in vault yet.' : 'Сертификаты пока не добавлены.' %></p>
+                </div>
+            <% } %>
+        </div>
     </div>
 </main>
 
-<!-- Modal -->
-<div id="imageModal" class="modal">
-    <span class="close">&times;</span>
-    <img class="modal-content" id="modalImage">
-    <div class="modal-caption" id="modalCaption"></div>
+<!-- Certificate Viewer Modal -->
+<div id="imageModal" class="os-modal" role="dialog" aria-modal="true" aria-label="Certificate preview">
+    <div class="os-window os-modal-box">
+        <div class="win-bar">
+            <span class="win-title" id="modalCaption">CERTIFICATE</span>
+            <button type="button" class="btn btn-small btn-ghost" data-close-modal>&times; <%= isEn ? 'Close' : 'Закрыть' %></button>
+        </div>
+        <div class="os-modal-img-wrap">
+            <img class="os-modal-img" id="modalImage" alt="Certificate preview">
+        </div>
+    </div>
 </div>
 
-<script nonce="<%= cspNonce %>">
-function openModal(imageSrc, title) {
-    const modal = document.getElementById('imageModal');
-    const modalImg = document.getElementById('modalImage');
-    const modalCaption = document.getElementById('modalCaption');
-    
-    modal.style.display = 'block';
-    modalImg.src = imageSrc;
-    modalCaption.textContent = title;
-}
-
-const modal = document.getElementById('imageModal');
-const closeBtn = document.querySelector('.close');
-document.querySelectorAll('.js-open-cert-modal').forEach((card) => {
-    card.addEventListener('click', () => {
-        openModal(card.getAttribute('data-image') || '', card.getAttribute('data-title') || '');
-    });
-});
-
-closeBtn.onclick = function() {
-    modal.style.display = 'none';
-}
-
-window.onclick = function(event) {
-    if (event.target === modal) {
-        modal.style.display = 'none';
-    }
-}
-</script>
-
 <%- include('partials/footer') %>
-
-
-
-

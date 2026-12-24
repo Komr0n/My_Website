@@ -44,7 +44,14 @@ npm start
 ```
 
 Админ-панель: http://localhost:3000/auth/admin/login
-Логин/пароль по умолчанию: `admin / admin123`
+
+Проект **не создаёт** пользователя `admin` автоматически из соображений безопасности. Чтобы создать первого администратора (поменяй пароль в команде на свой):
+
+```powershell
+node -e "require('dotenv').config();const bcrypt=require('bcrypt');const {sequelize}=require('./config/database');const {User}=require('./models');(async()=>{await sequelize.authenticate();const username='admin';const password='ChangeMe123!';const exists=await User.findOne({where:{username}});if(exists){console.log('User already exists');process.exit(0);}const hash=await bcrypt.hash(password,10);await User.create({username,password:hash,role:'admin'});console.log('Admin created:',username,'/',password);process.exit(0);})().catch(e=>{console.error(e);process.exit(1);});"
+```
+
+После входа остальных пользователей можно создавать через `/admin/users`.
 
 ## Запуск без Docker (локальный PostgreSQL)
 
@@ -198,7 +205,14 @@ npm start
 ```
 
 Admin panel: http://localhost:3000/auth/admin/login
-Default credentials: `admin / admin123`
+
+The project does **not** auto-create a default `admin` user for security reasons. To create the first admin user (replace the password in the command with your own):
+
+```powershell
+node -e "require('dotenv').config();const bcrypt=require('bcrypt');const {sequelize}=require('./config/database');const {User}=require('./models');(async()=>{await sequelize.authenticate();const username='admin';const password='ChangeMe123!';const exists=await User.findOne({where:{username}});if(exists){console.log('User already exists');process.exit(0);}const hash=await bcrypt.hash(password,10);await User.create({username,password:hash,role:'admin'});console.log('Admin created:',username,'/',password);process.exit(0);})().catch(e=>{console.error(e);process.exit(1);});"
+```
+
+After signing in, you can create additional users at `/admin/users`.
 
 ## Run without Docker (local PostgreSQL)
 

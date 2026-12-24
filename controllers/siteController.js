@@ -84,22 +84,44 @@ exports.getAbout = async (req, res) => {
                 contentEn: 'System Administrator & Security Enthusiast',
                 skills: 'RouterOS, Windows Server, Linux, Zabbix, Python, C#',
                 skillsEn: 'RouterOS, Windows Server, Linux, Zabbix, Python, C#',
-                avatar: '/images/default-avatar.png'
+                avatar: '/images/default-avatar.svg'
             });
         }
 
         const localizedAbout = localizeAbout(about, lang);
 
         if (req.path === '/') {
+            const [projectCount, certificateCount, postCount, recentProjects, recentPosts] = await Promise.all([
+                Project.count(),
+                Certificate.count(),
+                Post.count({ where: { status: 'published', publishedAt: { [Op.lte]: new Date() } } }),
+                Project.findAll({ order: [['createdAt', 'DESC']], limit: 3 }),
+                Post.findAll({
+                    where: { status: 'published', publishedAt: { [Op.lte]: new Date() } },
+                    order: [['publishedAt', 'DESC']],
+                    limit: 3
+                })
+            ]);
+
             res.render('index', {
                 about: localizedAbout,
                 title: 'Digital SysAdmin',
-                seoPageKey: 'home'
+                seoPageKey: 'home',
+                shellStats: {
+                    projects: projectCount,
+                    certificates: certificateCount,
+                    posts: postCount,
+                    skills: localizedAbout && localizedAbout.skills
+                        ? localizedAbout.skills.split(',').map(s => s.trim()).filter(Boolean).length
+                        : 0
+                },
+                recentProjects: recentProjects.map(p => localizeProject(p, lang)),
+                recentPosts
             });
         } else {
             res.render('about', {
                 about: localizedAbout,
-                title: lang === 'en' ? 'About' : 'O sebe',
+                title: lang === 'en' ? 'About' : 'О себе',
                 seoPageKey: 'about'
             });
         }
@@ -210,5 +232,85 @@ exports.getPost = async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).send('Error loading post');
+    }
+};
+
+exports.getShellData = async (req, res) => {
+    try {
+        const lang = getCurrentLang(req);
+        await publishDueScheduledPosts();
+        const { getSiteSettings } = require('../services/siteSettings');
+        const [about, projects, certificates, posts, settings] = await Promise.all([
+            About.findOne(),
+            Project.findAll({
+                attributes: ['id', 'title', 'titleEn', 'description', 'descriptionEn', 'technologies', 'technologiesEn', 'githubLink', 'liveLink'],
+                order: [['createdAt', 'DESC']],
+                limit: 30
+            }),
+            Certificate.findAll({
+                attributes: ['id', 'title', 'titleEn', 'description', 'descriptionEn', 'issueDate'],
+                order: [['issueDate', 'DESC']],
+                limit: 30
+            }),
+            Post.findAll({
+                attributes: ['id', 'title', 'subtitle', 'slug', 'excerpt', 'publishedAt', 'createdAt'],
+                where: {
+                    status: 'published',
+                    publishedAt: { [Op.lte]: new Date() }
+                },
+                order: [['publishedAt', 'DESC']],
+                limit: 30
+            }),
+            getSiteSettings()
+        ]);
+
+        const localizedAbout = about ? localizeAbout(about, lang) : null;
+        const skills = localizedAbout && localizedAbout.skills
+            ? localizedAbout.skills.split(',').map(s => s.trim()).filter(Boolean)
+            : [];
+
+        res.json({
+            lang,
+            profile: settings.profile || null,
+            contact: {
+                email: settings.contact && settings.contact.emailValue,
+                telegram: settings.contact && settings.contact.telegramUrl,
+                github: settings.contact && settings.contact.githubUrl,
+                linkedin: settings.contact && settings.contact.linkedinUrl
+            },
+            about: localizedAbout ? {
+                title: localizedAbout.title,
+                content: localizedAbout.content,
+                skills
+            } : null,
+            projects: projects.map(p => {
+                const lp = localizeProject(p, lang);
+                return {
+                    title: lp.title,
+                    description: lp.description,
+                    technologies: lp.technologies,
+                    githubLink: lp.githubLink,
+                    liveLink: lp.liveLink
+                };
+            }),
+            certificates: certificates.map(c => {
+                const lc = localizeCertificate(c, lang);
+                return {
+                    title: lc.title,
+                    description: lc.description,
+                    issueDate: lc.issueDate
+                };
+            }),
+            posts: posts.map(p => ({
+                title: p.title,
+                subtitle: p.subtitle,
+                slug: p.slug,
+                excerpt: p.excerpt,
+                publishedAt: p.publishedAt || p.createdAt
+            }))
+        });
+    } catch (error) {
+        console.error('Shell data error:', error);
+        res.status(500).json({ error: 'Unable to load shell data' });
     }
 };

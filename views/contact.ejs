@@ -10,73 +10,120 @@ const pickText = (ruKey, enKey, legacyKey, ruFallback, enFallback) => {
     return contactSettings[ruKey] || contactSettings[legacyKey] || ruFallback;
 };
 
-const pageTitle = pickText('titleRu', 'titleEn', 'title', 'Ñâÿæèòåñü ñî ìíîé', 'Get In Touch');
-const pageDescription = pickText('descriptionRu', 'descriptionEn', 'description', 'Åñòü âîïðîñ èëè ïðåäëîæåíèå ïî ñîòðóäíè÷åñòâó? Íàïèøèòå ìíå.', "Have a question or want to work together? Let's connect!");
-const infoTitle = pickText('infoTitleRu', 'infoTitleEn', 'infoTitle', 'Êîíòàêòíàÿ èíôîðìàöèÿ', 'Contact Information');
-const emailLabel = pickText('emailLabelRu', 'emailLabelEn', 'emailLabel', 'Ïî÷òà', 'Email');
+const pageTitle = pickText('titleRu', 'titleEn', 'title', 'Ð¡Ð²ÑÐ·Ð°Ñ‚ÑŒÑÑ ÑÐ¾ Ð¼Ð½Ð¾Ð¹', 'Get In Touch');
+const pageDescription = pickText('descriptionRu', 'descriptionEn', 'description', 'Ð•ÑÑ‚ÑŒ Ð²Ð¾Ð¿Ñ€Ð¾Ñ Ð¸Ð»Ð¸ Ð·Ð°Ð´Ð°Ñ‡Ð° Ð¿Ð¾ ÑÐµÑ‚ÑÐ¼, Ð˜Ð‘ Ð¸Ð»Ð¸ Ð°Ð²Ñ‚Ð¾Ð¼Ð°Ñ‚Ð¸Ð·Ð°Ñ†Ð¸Ð¸? ÐÐ°Ð¿Ð¸ÑˆÐ¸ Ð¼Ð½Ðµ.', "Have a question or want to work together? Let's connect!");
+const infoTitle = pickText('infoTitleRu', 'infoTitleEn', 'infoTitle', 'ÐšÐ°Ð½Ð°Ð»Ñ‹ ÑÐ²ÑÐ·Ð¸', 'Contact Channels');
+const emailLabel = pickText('emailLabelRu', 'emailLabelEn', 'emailLabel', 'ÐŸÐ¾Ñ‡Ñ‚Ð°', 'Email');
 const telegramLabel = pickText('telegramLabelRu', 'telegramLabelEn', 'telegramLabel', 'Telegram', 'Telegram');
 const linkedinLabel = pickText('linkedinLabelRu', 'linkedinLabelEn', 'linkedinLabel', 'LinkedIn', 'LinkedIn');
 const githubLabel = pickText('githubLabelRu', 'githubLabelEn', 'githubLabel', 'GitHub', 'GitHub');
-const formNameLabel = pickText('formNameLabelRu', 'formNameLabelEn', 'formNameLabel', 'Èìÿ', 'Name');
-const formEmailLabel = pickText('formEmailLabelRu', 'formEmailLabelEn', 'formEmailLabel', 'Ïî÷òà', 'Email');
-const formMessageLabel = pickText('formMessageLabelRu', 'formMessageLabelEn', 'formMessageLabel', 'Ñîîáùåíèå', 'Message');
-const submitLabel = pickText('submitLabelRu', 'submitLabelEn', 'submitLabel', 'Îòïðàâèòü ñîîáùåíèå', 'Send Message');
-const successMessage = pickText('successMessageRu', 'successMessageEn', 'successMessage', 'Ñîîáùåíèå óñïåøíî îòïðàâëåíî! ß ñêîðî îòâå÷ó.', "Message sent successfully! I'll get back to you soon.");
+const formNameLabel = pickText('formNameLabelRu', 'formNameLabelEn', 'formNameLabel', 'Ð˜Ð¼Ñ', 'Name');
+const formEmailLabel = pickText('formEmailLabelRu', 'formEmailLabelEn', 'formEmailLabel', 'Email', 'Email');
+const formMessageLabel = pickText('formMessageLabelRu', 'formMessageLabelEn', 'formMessageLabel', 'Ð¡Ð¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ðµ', 'Message');
+const submitLabel = pickText('submitLabelRu', 'submitLabelEn', 'submitLabel', 'ÐžÑ‚Ð¿Ñ€Ð°Ð²Ð¸Ñ‚ÑŒ ÑÐ¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ðµ', 'Send Message');
+const successMessage = pickText('successMessageRu', 'successMessageEn', 'successMessage', 'Ð¡Ð¾Ð¾Ð±Ñ‰ÐµÐ½Ð¸Ðµ ÑƒÑÐ¿ÐµÑˆÐ½Ð¾ Ð¾Ñ‚Ð¿Ñ€Ð°Ð²Ð»ÐµÐ½Ð¾! Ð¯ Ð¾Ñ‚Ð²ÐµÑ‡Ñƒ Ð² Ð±Ð»Ð¸Ð¶Ð°Ð¹ÑˆÐµÐµ Ð²Ñ€ÐµÐ¼Ñ.', "Message sent successfully! I'll get back to you soon.");
+const emailValue = contactSettings.emailValue || 'komron@example.com';
+const telegramUrl = contactSettings.telegramUrl || 'https://t.me/komron';
+const linkedinUrl = contactSettings.linkedinUrl || 'https://linkedin.com/in/komron';
+const githubUrl = contactSettings.githubUrl || 'https://github.com/komron';
 %>
 
-<main class="page-container">
+<main class="os-main">
     <div class="container">
-        <section class="contact-section">
-            <h1><%= pageTitle %></h1>
-            <p class="section-description"><%= pageDescription %></p>
-
-            <% if (typeof query !== 'undefined' && query.success === 'true') { %>
-                <div class="alert alert-success">
-                    <p>&#10003; <%= successMessage %></p>
-                </div>
-            <% } %>
-
-            <div class="contact-container">
-                <div class="contact-info">
-                    <h3><%= infoTitle %></h3>
-                    <div class="contact-item">
-                        <span class="contact-icon">&#9993;</span>
-                        <a href="mailto:<%= contactSettings.emailValue || 'komron@example.com' %>"><%= emailLabel %>: <%= contactSettings.emailValue || 'komron@example.com' %></a>
-                    </div>
-                    <div class="contact-item">
-                        <span class="contact-icon">&#128172;</span>
-                        <a href="<%= contactSettings.telegramUrl || 'https://t.me/komron' %>" target="_blank" rel="noopener noreferrer"><%= telegramLabel %></a>
-                    </div>
-                    <div class="contact-item">
-                        <span class="contact-icon">&#128188;</span>
-                        <a href="<%= contactSettings.linkedinUrl || 'https://linkedin.com/in/komron' %>" target="_blank" rel="noopener noreferrer"><%= linkedinLabel %></a>
-                    </div>
-                    <div class="contact-item">
-                        <span class="contact-icon">&#128187;</span>
-                        <a href="<%= contactSettings.githubUrl || 'https://github.com/komron' %>" target="_blank" rel="noopener noreferrer"><%= githubLabel %></a>
-                    </div>
-                </div>
-
-                <form class="contact-form" method="POST" action="/contact/submit">
-                    <div class="form-group">
-                        <label for="name"><%= formNameLabel %></label>
-                        <input type="text" id="name" name="name" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="email"><%= formEmailLabel %></label>
-                        <input type="email" id="email" name="email" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="message"><%= formMessageLabel %></label>
-                        <textarea id="message" name="message" rows="6" required></textarea>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary"><%= submitLabel %></button>
-                </form>
+        <div class="page-head reveal is-in">
+            <div>
+                <div class="page-kicker">[05] UPLINK.TX</div>
+                <h1 class="page-title"><%= pageTitle %></h1>
+                <p class="page-desc"><%= pageDescription %></p>
             </div>
-        </section>
+            <span class="win-badge win-badge--ok">TLS 1.3 Â· READY</span>
+        </div>
+
+        <% if (typeof query !== 'undefined' && query.success === 'true') { %>
+            <div class="alert alert-success reveal is-in">
+                <p>&#10003; <%= successMessage %></p>
+            </div>
+        <% } %>
+
+        <div class="contact-grid">
+            <section class="os-window spotlight reveal is-in">
+                <div class="win-bar">
+                    <div class="win-dots">
+                        <span class="win-dot win-dot--r"></span>
+                        <span class="win-dot win-dot--y"></span>
+                        <span class="win-dot win-dot--g"></span>
+                    </div>
+                    <span class="win-title">CHANNELS://DIRECT</span>
+                    <span class="win-badge">SECURE</span>
+                </div>
+                <div class="win-body">
+                    <div class="section-subhead">// <%= infoTitle %></div>
+                    <div class="channel-list">
+                        <div class="channel-item">
+                            <a href="mailto:<%= emailValue %>" class="channel-link">
+                                <span class="channel-type"><%= emailLabel %></span>
+                                <span class="channel-val"><%= emailValue %></span>
+                            </a>
+                            <button type="button" class="btn btn-small btn-ghost" data-copy="<%= emailValue %>"><%= isEn ? 'Copy' : 'ÐšÐ¾Ð¿Ð¸Ñ€Ð¾Ð²Ð°Ñ‚ÑŒ' %></button>
+                        </div>
+
+                        <div class="channel-item">
+                            <a href="<%= telegramUrl %>" target="_blank" rel="noopener noreferrer" class="channel-link">
+                                <span class="channel-type"><%= telegramLabel %></span>
+                                <span class="channel-val"><%= telegramUrl %></span>
+                            </a>
+                            <button type="button" class="btn btn-small btn-ghost" data-copy="<%= telegramUrl %>"><%= isEn ? 'Copy' : 'ÐšÐ¾Ð¿Ð¸Ñ€Ð¾Ð²Ð°Ñ‚ÑŒ' %></button>
+                        </div>
+
+                        <div class="channel-item">
+                            <a href="<%= linkedinUrl %>" target="_blank" rel="noopener noreferrer" class="channel-link">
+                                <span class="channel-type"><%= linkedinLabel %></span>
+                                <span class="channel-val"><%= linkedinUrl %></span>
+                            </a>
+                        </div>
+
+                        <div class="channel-item">
+                            <a href="<%= githubUrl %>" target="_blank" rel="noopener noreferrer" class="channel-link">
+                                <span class="channel-type"><%= githubLabel %></span>
+                                <span class="channel-val"><%= githubUrl %></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="os-window spotlight reveal is-in">
+                <div class="win-bar">
+                    <div class="win-dots">
+                        <span class="win-dot win-dot--r"></span>
+                        <span class="win-dot win-dot--y"></span>
+                        <span class="win-dot win-dot--g"></span>
+                    </div>
+                    <span class="win-title">SEND_PAYLOAD.SH</span>
+                    <span class="win-badge win-badge--amber">CSRF</span>
+                </div>
+                <div class="win-body">
+                    <form method="POST" action="/contact/submit">
+                        <div class="form-group">
+                            <label for="name"><%= formNameLabel %></label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email"><%= formEmailLabel %></label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="message"><%= formMessageLabel %></label>
+                            <textarea id="message" name="message" rows="6" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary"><%= submitLabel %></button>
+                    </form>
+                </div>
+            </section>
+        </div>
     </div>
 </main>
 

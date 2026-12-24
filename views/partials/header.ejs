@@ -6,9 +6,9 @@
     <% const seoKey = typeof seoPageKey !== 'undefined' ? seoPageKey : 'home'; %>
     <% const seoByPage = seoSettings[seoKey] || {}; %>
     <% const seoCustom = (typeof seoMeta !== 'undefined' && seoMeta) ? seoMeta : {}; %>
-    <% const defaultTitle = typeof title !== 'undefined' ? title : 'Digital SysAdmin'; %>
-    <% const metaTitle = seoCustom.metaTitle || seoByPage.metaTitle || `${defaultTitle} - Komron Juraev`; %>
-    <% const metaDescription = seoCustom.metaDescription || seoByPage.metaDescription || 'Portfolio of Komron Juraev - System Administrator, Network Specialist, Security Enthusiast'; %>
+    <% const defaultTitle = typeof title !== 'undefined' ? title : 'KOMRON://OS'; %>
+    <% const metaTitle = seoCustom.metaTitle || seoByPage.metaTitle || `${defaultTitle} — Komron Juraev`; %>
+    <% const metaDescription = seoCustom.metaDescription || seoByPage.metaDescription || 'Interactive OS portfolio of Komron Juraev — Cybersecurity, Networking, AI & Automation.'; %>
     <% const ogImage = seoCustom.ogImage || seoByPage.ogImage || '/images/default-project.svg'; %>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,46 +22,69 @@
     <meta name="twitter:description" content="<%= metaDescription %>">
     <meta name="twitter:image" content="<%= ogImage %>">
     <title><%= metaTitle %></title>
-    <link rel="stylesheet" href="/css/style.css">
     <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Roboto+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
+<body class="os-body">
+    <canvas id="netCanvas" class="net-canvas" aria-hidden="true"></canvas>
+
     <% const navSettings = (siteSettings && siteSettings.navigation) ? siteSettings.navigation : {}; %>
     <% const navLinks = Array.isArray(navSettings.links) && navSettings.links.length ? navSettings.links : [
-        { label: 'Home', url: '/' },
-        { label: 'About', url: '/about' },
-        { label: 'Projects', url: '/projects' },
-        { label: 'Certificates', url: '/certificates' },
-        { label: 'Contact', url: '/contact' },
-        { label: 'Blog', url: '/blog' }
+        { label: activeLang === 'en' ? 'Home' : 'Главная', url: '/' },
+        { label: activeLang === 'en' ? 'About' : 'О себе', url: '/about' },
+        { label: activeLang === 'en' ? 'Projects' : 'Проекты', url: '/projects' },
+        { label: activeLang === 'en' ? 'Certificates' : 'Сертификаты', url: '/certificates' },
+        { label: activeLang === 'en' ? 'Blog' : 'Блог', url: '/blog' },
+        { label: activeLang === 'en' ? 'Contact' : 'Контакты', url: '/contact' }
     ]; %>
     <% const currentPathValue = typeof currentPath !== 'undefined' ? currentPath : '/'; %>
     <% const withLang = (url, lang) => `${url}${url.includes('?') ? '&' : '?'}lang=${lang}`; %>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <span class="glitch-text"><%= navSettings.brandText || '$ cd ~/komron' %></span>
-            </div>
-            <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-controls="navMenu" aria-expanded="false">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <ul class="nav-menu" id="navMenu">
-                <% navLinks.forEach(link => { %>
-                    <li><a href="<%= withLang(link.url, activeLang) %>"><%= link.label %></a></li>
-                <% }) %>
-                <li>
-                    <a href="<%= withLang(currentPathValue, 'ru') %>" style="<%= activeLang === 'ru' ? 'font-weight:700;' : '' %>">RU</a>
-                    /
-                    <a href="<%= withLang(currentPathValue, 'en') %>" style="<%= activeLang === 'en' ? 'font-weight:700;' : '' %>">EN</a>
-                </li>
+    <% const isActiveLink = (url) => (url === '/' ? currentPathValue === '/' : currentPathValue.startsWith(url)); %>
+
+    <header class="os-topbar">
+        <div class="container os-topbar-inner">
+            <a href="<%= withLang('/', activeLang) %>" class="os-brand">
+                <span class="os-brand-dot" aria-hidden="true"></span>
+                <span class="os-brand-text" data-scramble><%= navSettings.brandText || 'KOMRON://OS' %></span>
+                <span class="os-brand-tag"><%= navSettings.versionTag || 'v4.2' %></span>
+            </a>
+
+            <nav class="os-nav" id="navMenu" aria-label="Primary navigation">
+                <ul class="os-nav-list">
+                    <% navLinks.forEach((link, idx) => { %>
+                        <li>
+                            <a href="<%= withLang(link.url, activeLang) %>" class="os-nav-link <%= isActiveLink(link.url) ? 'is-active' : '' %>">
+                                <span class="os-nav-idx"><%= String(idx + 1).padStart(2, '0') %></span>
+                                <span data-scramble><%= link.label %></span>
+                            </a>
+                        </li>
+                    <% }) %>
+                </ul>
+            </nav>
+
+            <div class="os-actions">
+                <button type="button" class="cmd-trigger" data-open-palette aria-label="Open command palette">
+                    <span class="cmd-trigger-text"><%= activeLang === 'en' ? 'Search' : 'Поиск' %></span>
+                    <span class="cmd-kbd">Ctrl+K</span>
+                </button>
+
+                <div class="lang-switch" role="group" aria-label="Language">
+                    <a href="<%= withLang(currentPathValue, 'ru') %>" class="lang-pill <%= activeLang === 'ru' ? 'is-active' : '' %>">RU</a>
+                    <a href="<%= withLang(currentPathValue, 'en') %>" class="lang-pill <%= activeLang === 'en' ? 'is-active' : '' %>">EN</a>
+                </div>
+
                 <% if (navSettings.showThemeToggle !== false) { %>
-                    <li><button id="themeToggle" class="theme-toggle" title="Toggle theme">&#9789;</button></li>
+                    <button id="themeToggle" type="button" class="icon-btn" title="Toggle theme">&#9790;</button>
                 <% } %>
-            </ul>
+
+                <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-controls="navMenu" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
         </div>
-    </nav>
+    </header>

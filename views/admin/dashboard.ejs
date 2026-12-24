@@ -5,8 +5,8 @@
         <div class="card-icon">📁</div>
         <div class="card-info">
             <h3><%= projectsCount %></h3>
-            <p>Projects</p>
-            <a href="/admin/projects" class="card-link">Manage -></a>
+            <p>Проекты</p>
+            <a href="/admin/projects" class="card-link">Открыть &rarr;</a>
         </div>
     </div>
 
@@ -14,8 +14,8 @@
         <div class="card-icon">🏆</div>
         <div class="card-info">
             <h3><%= certificatesCount %></h3>
-            <p>Certificates</p>
-            <a href="/admin/certificates" class="card-link">Manage -></a>
+            <p>Сертификаты</p>
+            <a href="/admin/certificates" class="card-link">Открыть &rarr;</a>
         </div>
     </div>
 
@@ -23,17 +23,8 @@
         <div class="card-icon">📝</div>
         <div class="card-info">
             <h3><%= postsCount %></h3>
-            <p>Posts</p>
-            <a href="/admin/posts" class="card-link">Manage -></a>
-        </div>
-    </div>
-
-    <div class="dashboard-card">
-        <div class="card-icon">✅</div>
-        <div class="card-info">
-            <h3><%= tasksCount %></h3>
-            <p>Tasks</p>
-            <a href="/admin/tasks" class="card-link">Manage -></a>
+            <p>Статьи</p>
+            <a href="/admin/posts" class="card-link">Открыть &rarr;</a>
         </div>
     </div>
 
@@ -42,31 +33,26 @@
             <div class="card-icon">💬</div>
             <div class="card-info">
                 <h3><%= messagesCount %></h3>
-                <p>New Messages</p>
-                <a href="/admin/messages" class="card-link">View -></a>
+                <p>Новых сообщений</p>
+                <a href="/admin/messages" class="card-link">Читать &rarr;</a>
             </div>
         </div>
     <% } %>
 </div>
 
 <div class="quick-actions">
-    <h2>Quick Actions</h2>
+    <h2>Быстрые действия</h2>
     <div class="actions-grid">
         <% if (isAdmin) { %>
-            <a href="/admin/home" class="action-btn">Edit Home</a>
-            <a href="/admin/contact-page" class="action-btn">Edit Contact</a>
-            <a href="/admin/navigation" class="action-btn">Edit Navigation</a>
-            <a href="/admin/seo" class="action-btn">Edit SEO</a>
-            <a href="/admin/footer" class="action-btn">Edit Footer</a>
-            <a href="/admin/backups" class="action-btn">Backups</a>
-            <a href="/admin/audit" class="action-btn">Audit Logs</a>
-            <a href="/admin/users" class="action-btn">Manage Users</a>
+            <a href="/admin/settings?tab=general" class="action-btn">Имя, био и главная</a>
+            <a href="/admin/settings?tab=links" class="action-btn">Ссылки и контакты</a>
+            <a href="/admin/settings?tab=nav" class="action-btn">Меню и футер</a>
+            <a href="/admin/settings?tab=seo" class="action-btn">SEO</a>
         <% } %>
-        <a href="/admin/projects/new" class="action-btn">+ Add Project</a>
-        <a href="/admin/certificates" class="action-btn">+ Upload Certificate</a>
-        <a href="/admin/posts/new" class="action-btn">+ Create Post</a>
-        <a href="/admin/tasks/new" class="action-btn">+ Add Task</a>
-        <a href="/admin/about" class="action-btn">Edit About</a>
+        <a href="/admin/about" class="action-btn">Фото и навыки</a>
+        <a href="/admin/projects/new" class="action-btn">+ Проект</a>
+        <a href="/admin/certificates" class="action-btn">+ Сертификат</a>
+        <a href="/admin/posts/new" class="action-btn">+ Статья</a>
     </div>
 </div>
 

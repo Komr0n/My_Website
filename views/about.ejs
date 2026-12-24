@@ -1,41 +1,101 @@
 <%- include('partials/header') %>
 <% const isEn = currentLang === 'en'; %>
+<% const profileSettings = (siteSettings && siteSettings.profile) ? siteSettings.profile : {}; %>
+<% const skillList = (about && about.skills) ? about.skills.split(',').map(s => s.trim()).filter(Boolean) : []; %>
+<% const bioText = isEn
+    ? (profileSettings.bioEn || 'System Administrator & Security Enthusiast specializing in resilient network infrastructure, information security, AI-assisted workflows, and automation.')
+    : (profileSettings.bioRu || 'Системный администратор, специализирующийся на отказоустойчивой сетевой инфраструктуре, информационной безопасности, автоматизации и ИИ-инструментах.'); %>
 
-<main class="page-container">
+<main class="os-main">
     <div class="container">
-        <section class="about-section">
-            <div class="about-header">
-                <div class="about-avatar">
-                    <img src="<%= about.avatar %>" alt="<%= about.title %>" class="avatar-image" width="200" height="200" decoding="async" fetchpriority="high">
-                </div>
-                <h1><%= about.title %></h1>
-                <h2 class="subtitle"><%= about.content %></h2>
+        <div class="page-head reveal is-in">
+            <div>
+                <div class="page-kicker">[01] SYSINFO.SPEC</div>
+                <h1 class="page-title"><%= about ? about.title : 'Komron Juraev' %></h1>
+                <p class="page-desc"><%= about ? about.content : 'System Administrator & Security Enthusiast' %></p>
             </div>
-            
-            <div class="about-content">
-                <div class="about-text">
-                    <p><%= isEn
-                        ? 'Experienced System Administrator specializing in network infrastructure, information security, and automation. Passionate about building robust, secure, and efficient IT systems.'
-                        : 'Опытный системный администратор, специализирующийся на сетевой инфраструктуре, информационной безопасности и автоматизации. Строю надежные и эффективные ИТ-системы.' %></p>
+            <a href="/contact" class="btn btn-primary"><%= isEn ? 'Open Uplink' : 'Связаться' %></a>
+        </div>
+
+        <div class="about-bento">
+            <aside class="os-window spotlight reveal is-in">
+                <div class="win-bar">
+                    <div class="win-dots">
+                        <span class="win-dot win-dot--r"></span>
+                        <span class="win-dot win-dot--y"></span>
+                        <span class="win-dot win-dot--g"></span>
+                    </div>
+                    <span class="win-title">NEOFETCH</span>
+                    <span class="win-badge win-badge--ok">ACTIVE</span>
                 </div>
-                
-                <div class="skills-section">
-                    <h3><%= isEn ? 'Skills & Technologies' : 'Навыки и технологии' %></h3>
-                    <div class="skills-grid">
-                        <% const skills = about.skills.split(',').map(s => s.trim()); %>
-                        <% skills.forEach(skill => { %>
-                            <div class="skill-chip">
-                                <span class="skill-icon">></span>
-                                <%= skill %>
+                <div class="win-body">
+                    <div class="avatar-frame">
+                        <img src="<%= (about && about.avatar && about.avatar !== '/images/default-avatar.png') ? about.avatar : '/images/default-avatar.svg' %>"
+                            alt="<%= about ? about.title : 'Komron Juraev' %>"
+                            class="avatar-img" width="280" height="280" decoding="async" fetchpriority="high">
+                    </div>
+
+                    <div class="spec-table">
+                        <div class="spec-row">
+                            <span class="spec-key">HOST</span>
+                            <span class="spec-val"><%= profileSettings.host || 'komron.sys' %></span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-key">ROLE</span>
+                            <span class="spec-val"><%= profileSettings.role || 'SysAdmin / SecOps' %></span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-key">FOCUS</span>
+                            <span class="spec-val"><%= profileSettings.focus || 'Net · Sec · AI · Dev' %></span>
+                        </div>
+                        <% if (profileSettings.location) { %>
+                            <div class="spec-row">
+                                <span class="spec-key">LOC</span>
+                                <span class="spec-val"><%= profileSettings.location %></span>
                             </div>
-                        <% }); %>
+                        <% } %>
+                        <div class="spec-row">
+                            <span class="spec-key">SKILLS</span>
+                            <span class="spec-val"><%= skillList.length %> loaded</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </aside>
+
+            <section class="os-window spotlight reveal is-in">
+                <div class="win-bar">
+                    <div class="win-dots">
+                        <span class="win-dot win-dot--r"></span>
+                        <span class="win-dot win-dot--y"></span>
+                        <span class="win-dot win-dot--g"></span>
+                    </div>
+                    <span class="win-title">CAT ~/PROFILE.MD</span>
+                    <span class="win-badge">READONLY</span>
+                </div>
+                <div class="win-body">
+                    <div class="section-subhead">// <%= isEn ? 'Overview' : 'Профиль' %></div>
+                    <p class="prose-text"><%= bioText %></p>
+
+                    <div class="stack-gap">
+                        <div class="section-subhead">// <%= isEn ? 'Skills & Technologies' : 'Навыки и технологии' %></div>
+                        <div class="skills-grid">
+                            <% skillList.forEach(skill => { %>
+                                <div class="skill-chip">
+                                    <span class="skill-prefix">&gt;</span>
+                                    <span><%= skill %></span>
+                                </div>
+                            <% }) %>
+                        </div>
+                    </div>
+
+                    <div class="hero-cta-row stack-gap">
+                        <a href="/projects" class="btn btn-secondary"><%= isEn ? 'Inspect Projects' : 'Смотреть проекты' %></a>
+                        <a href="/certificates" class="btn btn-ghost"><%= isEn ? 'View Certificates' : 'Сертификаты' %></a>
+                    </div>
+                </div>
+            </section>
+        </div>
     </div>
 </main>
 
 <%- include('partials/footer') %>
-
-

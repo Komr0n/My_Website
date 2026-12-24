@@ -2,22 +2,39 @@ const { SiteSetting } = require('../models');
 
 const DEFAULT_SITE_SETTINGS = {
     home: {
-        heroTitle: 'Komron Juraev - System Administrator & Security Enthusiast',
-        heroDescription: 'Networking | Automation | Information Security',
+        heroTitle: 'Komron Juraev',
+        heroTitleEn: 'Komron Juraev',
+        heroDescription: 'Кибербезопасность · Сети · ИИ · Автоматизация',
+        heroDescriptionEn: 'Cybersecurity · Networking · AI · Automation',
+        statusBadgeRu: 'СИСТЕМА АКТИВНА · КЛИКНИ ПО ФОНУ ДЛЯ PING',
+        statusBadgeEn: 'SYSTEMS ONLINE · CLICK BACKGROUND TO PING',
+        shellHost: 'komron@sec-core',
         terminalCommands: [
-            'systemctl status network',
-            'cat /etc/hostname',
-            'ping -c 4 8.8.8.8',
-            'ls -la /opt',
-            'ps aux | grep nginx',
-            'whoami && pwd'
+            'whoami',
+            'nmap skills',
+            'ls projects',
+            'ping komron',
+            'neofetch',
+            'matrix'
         ],
         buttons: {
-            about: 'About Me',
-            projects: 'View Projects',
-            certificates: 'Certificates',
-            contact: 'Contact'
+            about: 'О себе',
+            aboutEn: 'About Me',
+            projects: 'Проекты',
+            projectsEn: 'Projects',
+            certificates: 'Сертификаты',
+            certificatesEn: 'Certificates',
+            contact: 'Связаться',
+            contactEn: 'Contact'
         }
+    },
+    profile: {
+        host: 'komron.sys',
+        role: 'SysAdmin / SecOps',
+        focus: 'Net · Sec · AI · Dev',
+        bioRu: 'Системный администратор, специализирующийся на отказоустойчивой сетевой инфраструктуре, информационной безопасности, автоматизации и ИИ-инструментах. Строю надёжные, предсказуемые и защищённые ИТ-системы.',
+        bioEn: 'System Administrator & Security Enthusiast specializing in resilient network infrastructure, information security, AI-assisted workflows, and automation. Focused on building clean, predictable, hardened IT systems.',
+        location: ''
     },
     footer: {
         brandTitle: 'Digital SysAdmin',
@@ -38,14 +55,15 @@ const DEFAULT_SITE_SETTINGS = {
         copyrightText: 'All rights reserved.'
     },
     navigation: {
-        brandText: '$ cd ~/komron',
+        brandText: 'KOMRON://OS',
+        versionTag: 'v4.2',
         links: [
-            { label: 'Home', url: '/' },
-            { label: 'About', url: '/about' },
-            { label: 'Projects', url: '/projects' },
-            { label: 'Certificates', url: '/certificates' },
-            { label: 'Contact', url: '/contact' },
-            { label: 'Blog', url: '/blog' }
+            { label: 'Главная', url: '/' },
+            { label: 'О себе', url: '/about' },
+            { label: 'Проекты', url: '/projects' },
+            { label: 'Сертификаты', url: '/certificates' },
+            { label: 'Блог', url: '/blog' },
+            { label: 'Контакты', url: '/contact' }
         ],
         showThemeToggle: true
     },
@@ -118,7 +136,7 @@ const DEFAULT_SITE_SETTINGS = {
     }
 };
 
-const SETTINGS_KEYS = ['home', 'footer', 'navigation', 'contact', 'seo'];
+const SETTINGS_KEYS = ['home', 'profile', 'footer', 'navigation', 'contact', 'seo'];
 const SEO_PAGES = ['home', 'about', 'projects', 'certificates', 'contact', 'blog', 'blogPost'];
 
 function cloneDefaults() {
@@ -150,6 +168,10 @@ function mergeSettings(defaults, incoming) {
             terminalCommands: Array.isArray(incoming.home && incoming.home.terminalCommands)
                 ? incoming.home.terminalCommands
                 : defaults.home.terminalCommands
+        },
+        profile: {
+            ...defaults.profile,
+            ...(incoming.profile || {})
         },
         footer: {
             ...defaults.footer,
@@ -216,7 +238,14 @@ function normalizeCommands(raw) {
 }
 
 function normalizeLinkLines(raw, fallback) {
-    const lines = (raw || '')
+    if (Array.isArray(raw)) {
+        const cleaned = raw
+            .filter(item => item && typeof item.label === 'string' && typeof item.url === 'string' && item.label.trim() && item.url.trim())
+            .map(item => ({ label: item.label.trim(), url: item.url.trim() }));
+        return cleaned.length ? cleaned : fallback;
+    }
+
+    const lines = String(raw || '')
         .split(/\r?\n/)
         .map(line => line.trim())
         .filter(Boolean);
@@ -247,16 +276,38 @@ function normalizeOgImage(value, fallback) {
 }
 
 function buildHomePayload(body, current) {
+    const pick = (v, fb) => (typeof v === 'string' && v.trim() ? v.trim() : fb);
     return {
-        heroTitle: body.heroTitle ? body.heroTitle.trim() : current.heroTitle,
-        heroDescription: body.heroDescription ? body.heroDescription.trim() : current.heroDescription,
+        heroTitle: pick(body.heroTitle, current.heroTitle),
+        heroTitleEn: pick(body.heroTitleEn, current.heroTitleEn || current.heroTitle),
+        heroDescription: pick(body.heroDescription, current.heroDescription),
+        heroDescriptionEn: pick(body.heroDescriptionEn, current.heroDescriptionEn || current.heroDescription),
+        statusBadgeRu: pick(body.statusBadgeRu, current.statusBadgeRu),
+        statusBadgeEn: pick(body.statusBadgeEn, current.statusBadgeEn),
+        shellHost: pick(body.shellHost, current.shellHost || 'komron@sec-core'),
         terminalCommands: normalizeCommands(body.terminalCommands),
         buttons: {
-            about: body.buttonAbout ? body.buttonAbout.trim() : current.buttons.about,
-            projects: body.buttonProjects ? body.buttonProjects.trim() : current.buttons.projects,
-            certificates: body.buttonCertificates ? body.buttonCertificates.trim() : current.buttons.certificates,
-            contact: body.buttonContact ? body.buttonContact.trim() : current.buttons.contact
+            about: pick(body.buttonAbout, current.buttons.about),
+            aboutEn: pick(body.buttonAboutEn, current.buttons.aboutEn || current.buttons.about),
+            projects: pick(body.buttonProjects, current.buttons.projects),
+            projectsEn: pick(body.buttonProjectsEn, current.buttons.projectsEn || current.buttons.projects),
+            certificates: pick(body.buttonCertificates, current.buttons.certificates),
+            certificatesEn: pick(body.buttonCertificatesEn, current.buttons.certificatesEn || current.buttons.certificates),
+            contact: pick(body.buttonContact, current.buttons.contact),
+            contactEn: pick(body.buttonContactEn, current.buttons.contactEn || current.buttons.contact)
         }
+    };
+}
+
+function buildProfilePayload(body, current) {
+    const pick = (v, fb) => (typeof v === 'string' && v.trim() ? v.trim() : fb);
+    return {
+        host: pick(body.profileHost, current.host),
+        role: pick(body.profileRole, current.role),
+        focus: pick(body.profileFocus, current.focus),
+        bioRu: pick(body.bioRu, current.bioRu),
+        bioEn: pick(body.bioEn, current.bioEn),
+        location: typeof body.profileLocation === 'string' ? body.profileLocation.trim() : (current.location || '')
     };
 }
 
@@ -292,8 +343,10 @@ function buildSeoPayload(body, current) {
 }
 
 function buildNavigationPayload(body, current) {
+    const pick = (v, fb) => (typeof v === 'string' && v.trim() ? v.trim() : fb);
     return {
-        brandText: body.brandText ? body.brandText.trim() : current.brandText,
+        brandText: pick(body.brandText, current.brandText),
+        versionTag: pick(body.versionTag, current.versionTag || 'v4.2'),
         links: normalizeLinkLines(body.links, current.links),
         showThemeToggle: body.showThemeToggle === 'on'
     };
@@ -347,6 +400,7 @@ module.exports = {
     getSiteSettings,
     setSiteSetting,
     buildHomePayload,
+    buildProfilePayload,
     buildFooterPayload,
     buildSeoPayload,
     buildNavigationPayload,

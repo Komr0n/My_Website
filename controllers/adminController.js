@@ -14,6 +14,7 @@ const {
     getSiteSettings,
     setSiteSetting,
     buildHomePayload,
+    buildProfilePayload,
     buildFooterPayload,
     buildSeoPayload,
     buildNavigationPayload,
@@ -488,6 +489,64 @@ exports.deleteCertificate = async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).send('Error deleting certificate');
+    }
+};
+
+exports.manageSiteSettings = async (req, res) => {
+    try {
+        const settings = await getSiteSettings();
+        const allowedTabs = ['general', 'links', 'nav', 'seo'];
+        const activeTab = allowedTabs.includes(req.query.tab) ? req.query.tab : 'general';
+        res.render('admin/settings', {
+            title: 'Настройки сайта',
+            settings,
+            activeTab,
+            saved: req.query.saved === '1',
+            seoPages: SEO_PAGES,
+            terminalCommandsText: (settings.home.terminalCommands || []).join('\n'),
+            navLinksText: (settings.navigation.links || []).map(l => `${l.label}|${l.url}`).join('\n'),
+            socialLinksText: (settings.footer.socialLinks || []).map(l => `${l.label}|${l.url}`).join('\n'),
+            quickLinksText: (settings.footer.quickLinks || []).map(l => `${l.label}|${l.url}`).join('\n')
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send('Error loading site settings');
+    }
+};
+
+exports.updateSiteSettings = async (req, res) => {
+    try {
+        const settings = await getSiteSettings();
+        const section = req.body.section || 'all';
+        const allowedTabs = ['general', 'links', 'nav', 'seo'];
+        const returnTab = allowedTabs.includes(req.body.returnTab) ? req.body.returnTab : 'general';
+
+        if (section === 'all' || section === 'general') {
+            await setSiteSetting('home', buildHomePayload(req.body, settings.home));
+            await setSiteSetting('profile', buildProfilePayload(req.body, settings.profile));
+        }
+        if (section === 'all' || section === 'links') {
+            await setSiteSetting('contact', buildContactPayload(req.body, settings.contact));
+            if (typeof req.body.socialLinks === 'string') {
+                const nextFooter = buildFooterPayload({
+                    socialLinks: req.body.socialLinks
+                }, settings.footer);
+                await setSiteSetting('footer', nextFooter);
+            }
+        }
+        if (section === 'all' || section === 'nav') {
+            await setSiteSetting('navigation', buildNavigationPayload(req.body, settings.navigation));
+            const nextFooter = buildFooterPayload(req.body, settings.footer);
+            await setSiteSetting('footer', nextFooter);
+        }
+        if (section === 'all' || section === 'seo') {
+            await setSiteSetting('seo', buildSeoPayload(req.body, settings.seo));
+        }
+
+        res.redirect(`/admin/settings?tab=${returnTab}&saved=1`);
+    } catch (error) {
+        console.error(error);
+        res.status(500).send('Error updating site settings');
     }
 };
 

@@ -1,4 +1,4 @@
-﻿# Запуск проекта: подробно
+# Запуск проекта: подробно
 
 Этот документ описывает **правильный запуск проекта** в двух режимах:
 1. С Docker (PostgreSQL в контейнере, Node.js на хосте).
@@ -131,7 +131,7 @@ npm start
 Если база новая, создай первого администратора командой из корня проекта:
 
 ```powershell
-node -e "const bcrypt=require('bcrypt');const {sequelize}=require('./config/database');const {User}=require('./models');(async()=>{await sequelize.authenticate();const username='admin';const password='ChangeMe123!';const exists=await User.findOne({where:{username}});if(exists){console.log('User already exists');process.exit(0);}const hash=await bcrypt.hash(password,10);await User.create({username,password:hash,role:'admin'});console.log('Admin created:',username,'/',password);process.exit(0);})().catch(e=>{console.error(e);process.exit(1);});"
+node -e "require('dotenv').config();const bcrypt=require('bcrypt');const {sequelize}=require('./config/database');const {User}=require('./models');(async()=>{await sequelize.authenticate();const username='admin';const password='ChangeMe123!';const exists=await User.findOne({where:{username}});if(exists){console.log('User already exists');process.exit(0);}const hash=await bcrypt.hash(password,10);await User.create({username,password:hash,role:'admin'});console.log('Admin created:',username,'/',password);process.exit(0);})().catch(e=>{console.error(e);process.exit(1);});"
 ```
 
 После входа создай остальных пользователей через интерфейс:

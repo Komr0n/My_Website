@@ -6,6 +6,8 @@ const {
     manageAbout, 
     updateAbout,
     uploadAvatar,
+    manageSiteSettings,
+    updateSiteSettings,
     manageHomeSettings,
     updateHomeSettings,
     manageFooterSettings,
@@ -65,18 +67,22 @@ const {
 // Dashboard
 router.get('/', getDashboard);
 
-// About management
+// Unified Site Settings (single place to edit everything)
+router.get('/settings', requireAdmin, manageSiteSettings);
+router.put('/settings', requireAdmin, updateSiteSettings);
+
+// Legacy settings routes redirect cleanly to unified Settings tabs
 router.get('/about', manageAbout);
 router.put('/about', uploadAvatar, updateAbout);
-router.get('/home', requireAdmin, manageHomeSettings);
+router.get('/home', requireAdmin, (req, res) => res.redirect('/admin/settings?tab=general'));
 router.put('/home', requireAdmin, updateHomeSettings);
-router.get('/footer', requireAdmin, manageFooterSettings);
+router.get('/footer', requireAdmin, (req, res) => res.redirect('/admin/settings?tab=nav'));
 router.put('/footer', requireAdmin, updateFooterSettings);
-router.get('/seo', requireAdmin, manageSeoSettings);
+router.get('/seo', requireAdmin, (req, res) => res.redirect('/admin/settings?tab=seo'));
 router.put('/seo', requireAdmin, updateSeoSettings);
-router.get('/navigation', requireAdmin, manageNavigationSettings);
+router.get('/navigation', requireAdmin, (req, res) => res.redirect('/admin/settings?tab=nav'));
 router.put('/navigation', requireAdmin, updateNavigationSettings);
-router.get('/contact-page', requireAdmin, manageContactSettings);
+router.get('/contact-page', requireAdmin, (req, res) => res.redirect('/admin/settings?tab=links'));
 router.put('/contact-page', requireAdmin, updateContactSettings);
 router.get('/backups', requireAdmin, manageBackups);
 router.get('/backups/export', requireAdmin, exportBackup);

@@ -1,33 +1,47 @@
 <%- include('partials/header') %>
+<% const isEn = currentLang === 'en'; %>
 
-<main class="page-container">
+<div id="readProgress" class="read-progress" aria-hidden="true"></div>
+
+<main class="os-main">
     <div class="container">
-        <article class="post-single">
+        <article class="os-window post-article reveal is-in">
+            <div class="win-bar">
+                <div class="win-dots">
+                    <span class="win-dot win-dot--r"></span>
+                    <span class="win-dot win-dot--y"></span>
+                    <span class="win-dot win-dot--g"></span>
+                </div>
+                <span class="win-title">~/logs/<%= post.slug %>.md</span>
+                <span class="win-badge win-badge--ok">MARKDOWN</span>
+            </div>
+
             <% if (post.coverImage || post.featuredImage) { %>
-                <div class="post-featured-image">
+                <div class="post-hero-img">
                     <img src="<%= post.coverImage || post.featuredImage %>" alt="<%= post.title %>" decoding="async">
                 </div>
             <% } %>
-            
-            <header class="post-header">
+
+            <header class="post-head">
+                <div class="page-kicker">// <%= isEn ? 'FIELD LOG' : 'ЗАМЕТКА' %></div>
                 <h1><%= post.title %></h1>
                 <% if (post.subtitle) { %>
-                    <p class="post-subtitle"><%= post.subtitle %></p>
+                    <p class="page-desc"><%= post.subtitle %></p>
                 <% } %>
-                <div class="post-meta">
-                    <time datetime="<%= post.createdAt %>">
-                        <%= new Date(post.publishedAt || post.createdAt).toLocaleDateString('ru-RU', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+                <div class="card-meta stack-gap">
+                    <time datetime="<%= post.publishedAt || post.createdAt %>">
+                        <%= new Date(post.publishedAt || post.createdAt).toLocaleDateString(isEn ? 'en-US' : 'ru-RU', { year: 'numeric', month: 'long', day: 'numeric' }) %>
                     </time>
                 </div>
             </header>
-            
+
             <% if (post.excerpt) { %>
                 <div class="post-excerpt">
                     <p><%= post.excerpt %></p>
                 </div>
             <% } %>
-            
-            <div class="post-content">
+
+            <div class="post-prose">
                 <% sections.forEach(section => { %>
                     <% if (section.title) { %>
                         <h2><%= section.title %></h2>
@@ -37,171 +51,13 @@
                     </div>
                 <% }) %>
             </div>
-            
-            <div class="post-footer">
-                <a href="/blog" class="btn btn-secondary">&larr; Back to Blog</a>
-            </div>
+
+            <footer class="post-foot">
+                <a href="/blog" class="btn btn-secondary">&larr; <%= isEn ? 'Back to Logs' : 'Назад к блогу' %></a>
+                <button type="button" class="btn btn-ghost btn-small" data-open-palette>Ctrl+K</button>
+            </footer>
         </article>
     </div>
 </main>
 
-<style nonce="<%= cspNonce %>">
-.post-single {
-    max-width: 900px;
-    margin: 0 auto;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.post-featured-image {
-    width: 100%;
-    height: 400px;
-    overflow: hidden;
-    background: var(--bg-tertiary);
-}
-
-.post-featured-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.post-header {
-    padding: 2rem;
-    border-bottom: 1px solid var(--border);
-}
-
-.post-header h1 {
-    font-size: 2.5rem;
-    margin-bottom: 1rem;
-    color: var(--accent);
-}
-
-.post-subtitle {
-    color: var(--text-secondary);
-    margin-top: -0.5rem;
-    margin-bottom: 1rem;
-}
-
-.post-meta {
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-}
-
-.post-excerpt {
-    padding: 1.5rem 2rem;
-    background: var(--bg-tertiary);
-    border-bottom: 1px solid var(--border);
-    font-style: italic;
-    color: var(--text-secondary);
-}
-
-.post-content {
-    padding: 2rem;
-    line-height: 1.8;
-    color: var(--text-primary);
-}
-
-.post-content h1,
-.post-content h2,
-.post-content h3,
-.post-content h4,
-.post-content h5,
-.post-content h6 {
-    color: var(--accent);
-    margin-top: 2rem;
-    margin-bottom: 1rem;
-}
-
-.post-content p {
-    margin-bottom: 1.5rem;
-}
-
-.post-content img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 4px;
-    margin: 1.5rem 0;
-}
-
-.post-content ul,
-.post-content ol {
-    margin-left: 2rem;
-    margin-bottom: 1.5rem;
-}
-
-.post-content li {
-    margin-bottom: 0.5rem;
-}
-
-.post-content code {
-    background: var(--bg-tertiary);
-    padding: 0.2rem 0.4rem;
-    border-radius: 3px;
-    font-family: 'Fira Code', monospace;
-    font-size: 0.9em;
-    color: var(--accent);
-}
-
-.post-content pre {
-    background: var(--bg-tertiary);
-    padding: 1rem;
-    border-radius: 4px;
-    overflow-x: auto;
-    margin: 1.5rem 0;
-    border: 1px solid var(--border);
-}
-
-.post-content pre code {
-    background: none;
-    padding: 0;
-    color: var(--text-primary);
-}
-
-.post-content a {
-    color: var(--accent);
-    text-decoration: none;
-    border-bottom: 1px solid var(--accent);
-    transition: all 0.3s;
-}
-
-.post-content a:hover {
-    color: var(--accent-hover);
-    border-bottom-color: var(--accent-hover);
-}
-
-.post-content blockquote {
-    border-left: 4px solid var(--accent);
-    padding-left: 1.5rem;
-    margin: 1.5rem 0;
-    color: var(--text-secondary);
-    font-style: italic;
-}
-
-.post-footer {
-    padding: 2rem;
-    border-top: 1px solid var(--border);
-}
-
-@media (max-width: 768px) {
-    .post-header h1 {
-        font-size: 1.8rem;
-    }
-    
-    .post-featured-image {
-        height: 250px;
-    }
-    
-    .post-header,
-    .post-excerpt,
-    .post-content,
-    .post-footer {
-        padding: 1.5rem;
-    }
-}
-</style>
-
 <%- include('partials/footer') %>
-

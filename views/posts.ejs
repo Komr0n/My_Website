@@ -1,84 +1,64 @@
 <%- include('partials/header') %>
+<% const isEn = currentLang === 'en'; %>
 
-<main class="page-container">
+<main class="os-main">
     <div class="container">
-        <section>
-            <h1>Blog</h1>
-            <p class="section-description">Notes on networking, automation, and security.</p>
-
-            <div class="projects-grid">
-                <% if (posts && posts.length) { %>
-                    <% posts.forEach(post => { %>
-                        <article class="project-card post-card">
-                            <a href="/blog/<%= post.slug %>" class="post-link">
-                                <% if (post.coverImage || post.featuredImage) { %>
-                                    <div class="project-image">
-                                        <img src="<%= post.coverImage || post.featuredImage %>" alt="<%= post.title %>" loading="lazy" decoding="async">
-                                    </div>
-                                <% } else { %>
-                                    <div class="project-image" style="background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center;">
-                                        <span style="color: var(--text-secondary); font-size: 3rem;">&#128221;</span>
-                                    </div>
-                                <% } %>
-                                <div class="project-content">
-                                    <h3><%= post.title %></h3>
-                                    <% if (post.subtitle) { %>
-                                        <p class="post-subtitle"><%= post.subtitle %></p>
-                                    <% } %>
-                                    <% if (post.excerpt) { %>
-                                        <p><%= post.excerpt %></p>
-                                    <% } else { %>
-                                        <p><%= post.content.replace(/<[^>]*>/g, '').substring(0, 160) %>...</p>
-                                    <% } %>
-                                    <p class="cert-date">Published: <%= new Date(post.publishedAt || post.createdAt).toLocaleDateString('ru-RU', { year: 'numeric', month: 'long', day: 'numeric' }) %></p>
-                                </div>
-                            </a>
-                        </article>
-                    <% }) %>
-                <% } else { %>
-                    <div class="empty-state">
-                        <p>No posts yet. Coming soon.</p>
-                    </div>
-                <% } %>
+        <div class="page-head reveal is-in">
+            <div>
+                <div class="page-kicker">[04] LOGS.MD</div>
+                <h1 class="page-title"><%= isEn ? 'Field Notes & Blog' : 'Блог и заметки' %></h1>
+                <p class="page-desc"><%= isEn
+                    ? 'Deep dives on networking, cybersecurity, AI workflows, and Linux automation.'
+                    : 'Разборы по сетям, кибербезопасности, ИИ-инструментам и автоматизации Linux.' %></p>
             </div>
-        </section>
+            <span class="win-badge"><%= posts ? posts.length : 0 %> <%= isEn ? 'LOGS' : 'ЗАПИСЕЙ' %></span>
+        </div>
+
+        <div class="cards-grid">
+            <% if (posts && posts.length) { %>
+                <% posts.forEach(post => { %>
+                    <% const plainText = (post.content || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); %>
+                    <% const readMins = Math.max(1, Math.ceil(plainText.split(' ').filter(Boolean).length / 190)); %>
+                    <article class="os-window spotlight os-card reveal">
+                        <a href="/blog/<%= post.slug %>" class="post-card-link">
+                            <div class="win-bar">
+                                <div class="win-dots">
+                                    <span class="win-dot win-dot--r"></span>
+                                    <span class="win-dot win-dot--y"></span>
+                                    <span class="win-dot win-dot--g"></span>
+                                </div>
+                                <span class="win-title"><%= post.slug %>.md</span>
+                                <span class="win-badge win-badge--amber"><%= readMins %> min</span>
+                            </div>
+                            <div class="card-media">
+                                <% if (post.coverImage || post.featuredImage) { %>
+                                    <img src="<%= post.coverImage || post.featuredImage %>" alt="<%= post.title %>" loading="lazy" decoding="async">
+                                <% } else { %>
+                                    <div class="card-media-placeholder"># LOG // <%= post.slug %></div>
+                                <% } %>
+                            </div>
+                            <div class="card-body">
+                                <h2 class="card-title"><%= post.title %></h2>
+                                <% if (post.subtitle) { %>
+                                    <p class="card-text"><%= post.subtitle %></p>
+                                <% } %>
+                                <% if (post.excerpt) { %>
+                                    <p class="card-text"><%= post.excerpt %></p>
+                                <% } else if (plainText) { %>
+                                    <p class="card-text"><%= plainText.substring(0, 150) %>...</p>
+                                <% } %>
+                                <p class="card-meta"><%= new Date(post.publishedAt || post.createdAt).toLocaleDateString(isEn ? 'en-US' : 'ru-RU', { year: 'numeric', month: 'long', day: 'numeric' }) %></p>
+                            </div>
+                        </a>
+                    </article>
+                <% }) %>
+            <% } else { %>
+                <div class="os-window empty-state">
+                    <p><%= isEn ? 'No published logs yet. Coming soon.' : 'Опубликованных статей пока нет. Скоро появятся.' %></p>
+                </div>
+            <% } %>
+        </div>
     </div>
-    
 </main>
 
-<style nonce="<%= cspNonce %>">
-.post-card {
-    cursor: pointer;
-    transition: all 0.3s;
-}
-
-.post-link {
-    text-decoration: none;
-    color: inherit;
-    display: block;
-}
-
-.post-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(0, 255, 153, 0.2);
-    border-color: var(--accent);
-}
-
-.post-card .project-content h3 {
-    color: var(--accent);
-    margin-bottom: 0.75rem;
-    transition: color 0.3s;
-}
-
-.post-card:hover .project-content h3 {
-    color: var(--accent-hover);
-}
-.post-subtitle {
-    color: var(--text-secondary);
-    margin-bottom: 0.5rem;
-}
-
-</style>
-
 <%- include('partials/footer') %>
-

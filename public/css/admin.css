@@ -107,6 +107,9 @@
 /* Login Page */
 .login-body {
     background: linear-gradient(135deg, #0a0e1a 0%, #161b22 100%);
+    color: #c9d1d9;
+    font-family: 'Fira Code', 'Roboto Mono', monospace;
+    margin: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -117,6 +120,7 @@
     width: 100%;
     max-width: 450px;
     padding: 2rem;
+    box-sizing: border-box;
 }
 
 .login-box {
@@ -125,6 +129,11 @@
     border-radius: 8px;
     padding: 3rem 2rem;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    box-sizing: border-box;
+}
+
+.login-form input {
+    box-sizing: border-box;
 }
 
 .login-header {
@@ -524,6 +533,113 @@
     background: rgba(255, 68, 68, 0.1);
     border: 1px solid #ff4444;
     color: #ff4444;
+}
+
+.alert-success {
+    background: rgba(0, 255, 153, 0.1);
+    border: 1px solid #00ff99;
+    color: #00ff99;
+}
+
+.alert.is-fading {
+    opacity: 0;
+    transition: opacity 0.45s ease;
+}
+
+/* Clean grouped sidebar & active link */
+.nav-link.is-active {
+    background: #161b22;
+    border-left-color: #00ff99;
+    color: #00ff99;
+}
+
+.nav-group-label {
+    padding: 1rem 1.5rem 0.35rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #6e7681;
+}
+
+.nav-divider {
+    border: none;
+    border-top: 1px solid #21262d;
+    margin: 0.5rem 0;
+}
+
+/* Unified Site Settings Tabs */
+.settings-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #21262d;
+    padding-bottom: 0.75rem;
+}
+
+.settings-tab {
+    padding: 0.6rem 1.1rem;
+    border-radius: 6px;
+    border: 1px solid #30363d;
+    background: #161b22;
+    color: #c9d1d9;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.settings-tab:hover {
+    border-color: #00ff99;
+    color: #00ff99;
+}
+
+.settings-tab.is-active {
+    background: rgba(0, 255, 153, 0.12);
+    border-color: #00ff99;
+    color: #00ff99;
+    font-weight: 600;
+}
+
+.settings-panel {
+    display: none;
+}
+
+.settings-panel.is-active {
+    display: block;
+}
+
+.settings-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.settings-card {
+    background: #161b22;
+    border: 1px solid #21262d;
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.settings-card h3 {
+    color: #00ff99;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+}
+
+.field-hint {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    color: #8b949e;
+}
+
+@media (max-width: 768px) {
+    .settings-grid-2 {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* Responsive */

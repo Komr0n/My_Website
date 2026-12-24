@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { getAbout, getProjects, getCertificates, getPosts, getPost } = require('../controllers/siteController');
+const { getAbout, getProjects, getCertificates, getPosts, getPost, getShellData } = require('../controllers/siteController');
 
 router.use((req, res, next) => {
     const queryLang = typeof req.query.lang === 'string' ? req.query.lang.toLowerCase() : '';
@@ -23,6 +23,7 @@ router.get('/contact', (req, res) => {
 });
 router.get('/blog', getPosts);
 router.get('/blog/:slug', getPost);
+router.get('/api/shell', getShellData);
 
 module.exports = router;
 
